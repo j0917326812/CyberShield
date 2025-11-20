@@ -1,0 +1,3056 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CyberShield Portal — 全球資安監控與互動中心（旗艦版）</title>
+
+  <script>
+    window.__externals = [
+      { src: 'https://unpkg.com/chart.js@4.2.1/dist/chart.umd.js', integrity: 'sha512-v3ygConQmvH0QehvQa6gSvTE2VdBZ6wkLOlmK7Mcy2mZ0ZF9saNbbk19QeaoTHdWIEiTlWmrwAL4hS8ElnGFbA==' },
+      { src: 'https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js', integrity: 'sha512-JPcRR8yFa8mmCsfrw4TNte1ZvF1e3+1SdGMslZvmrzDYxS69J7J49vkFL8u6u8PlPJK+H3voElBtUCzaXj+6ig==' },
+      { src: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', integrity: 'sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==' }
+    ];
+    (function(){
+      var head=document.head;
+      for(var i=0;i<window.__externals.length;i++){
+        var lib=window.__externals[i];
+        var s=document.createElement('script');
+        s.src=lib.src; s.crossOrigin='anonymous'; s.referrerPolicy='no-referrer';
+        if(lib.integrity) s.integrity=lib.integrity;
+        head.appendChild(s);
+      }
+    })();
+  </script>
+
+  <style>
+    /* ================== Reset & Root ================== */
+    *{box-sizing:border-box}
+    html,body{height:100%; overflow: hidden;}
+    
+    /* DARK THEME (Default) */
+    :root[data-theme="dark"]{
+      --accent:#00f0f0; /* Neon Cyan */
+      --accent-2:#00b3b3;
+      --bg:#071015; /* Deep Blue Black */
+      --card:#0f171c; /* Dark Slate Card */
+      --muted:#98a0a6;
+      --text:#e9f3f3;
+      --glass: rgba(255,255,255,0.05);
+      --glass-dark: rgba(0,0,0,0.4);
+      --danger:#ff6b6b;
+      --ok:#6ef1a8;
+      --warn:#ffd166;
+    }
+
+    /* LIGHT THEME */
+    :root[data-theme="light"]{
+      --accent:#307bff; 
+      --accent-2:#0056b3;
+      --bg:#f5f8fa;
+      --card:#ffffff;
+      --muted:#6c757d;
+      --text:#212529;
+      --glass: rgba(0,0,0,0.05);
+      --glass-dark: rgba(0,0,0,0.1);
+      --danger:#dc3545;
+      --ok:#28a745;
+      --warn:#ffc107;
+    }
+
+    body{
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      line-height: 1.6;
+      overflow: hidden; /* Prevent body scroll */
+    }
+
+    /* ================== Sidebar Navigation ================== */
+    .sidebar{
+        width: 280px;
+        background-color: var(--card);
+        padding: 1.5rem 1rem;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid var(--glass);
+        flex-shrink: 0;
+        overflow-y: auto;
+    }
+    .logo{
+        color: var(--accent);
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        text-align: center;
+        border-bottom: 2px solid var(--accent);
+        padding-bottom: 1rem;
+    }
+    .logo-icon{
+        margin-right: 0.5rem;
+        font-size: 1.2em;
+        color: var(--accent-2);
+    }
+    .nav-list{
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    .nav-item a{
+        text-decoration: none;
+        color: var(--muted);
+        padding: 0.75rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: color 0.3s, background-color 0.3s, transform 0.2s;
+        border-radius: 0.75rem;
+        margin-bottom: 0.5rem;
+    }
+    .nav-item a:hover{
+        color: var(--text);
+        background-color: var(--glass);
+        transform: translateX(5px);
+    }
+    .nav-item a.active{
+        color: var(--accent);
+        background-color: var(--glass);
+        font-weight: 600;
+        box-shadow: 0 0 5px var(--accent-2);
+    }
+    .theme-toggle{
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 1.5rem;
+        margin-top: 2rem;
+        text-align: center;
+        transition: color 0.3s;
+    }
+    .theme-toggle:hover{
+        color: var(--text);
+    }
+    
+    /* ================== Main Content Area ================== */
+    .main-content{
+        flex: 1;
+        padding: 2rem;
+        overflow-y: auto; /* Enable vertical scrolling for content */
+        max-height: 100vh;
+    }
+    .section{
+        display: none;
+        animation: fadeIn 0.5s ease-out;
+    }
+    .section.active{
+        display: block;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    h1{ 
+        font-size: 2.2rem;
+        color: var(--accent);
+        border-left: 5px solid var(--accent);
+        padding-left: 1rem;
+        margin-bottom: 2rem;
+        font-weight: 800;
+    }
+    h2{
+        font-size: 1.6rem;
+        color: var(--text);
+        margin-top: 2rem;
+        margin-bottom: 1.2rem;
+        border-bottom: 1px solid var(--glass);
+        padding-bottom: 0.5rem;
+    }
+
+    /* ================== Cards & Grids ================== */
+    .dashboard-grid{
+        display: grid;
+        gap: 1.5rem;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        margin-bottom: 2rem;
+    }
+    .card{
+        background-color: var(--card);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 6px 15px var(--glass-dark);
+        border: 1px solid var(--glass);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover{
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(0, 240, 240, 0.15);
+    }
+    .card-title{
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--accent-2);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .metric-value{
+        font-size: 2.8rem;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1;
+        transition: color 0.5s;
+    }
+    .metric-label{
+        color: var(--muted);
+        margin-top: 0.25rem;
+        font-size: 0.9rem;
+    }
+
+    /* Counter Animation */
+    .counter-up {
+        animation: pulse 0.3s ease-out;
+    }
+    @keyframes pulse {
+        0% { transform: scale(1); opacity: 0.8; }
+        50% { transform: scale(1.05); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    /* Status Light Animation */
+    @keyframes blink-green {
+        0%, 100% { box-shadow: 0 0 10px var(--ok), 0 0 20px var(--ok); }
+        50% { box-shadow: 0 0 5px var(--ok); }
+    }
+    @keyframes blink-yellow {
+        0%, 100% { box-shadow: 0 0 10px var(--warn), 0 0 20px var(--warn); }
+        50% { box-shadow: 0 0 5px var(--warn); }
+    }
+    @keyframes blink-red {
+        0%, 100% { box-shadow: 0 0 10px var(--danger), 0 0 20px var(--danger); }
+        50% { box-shadow: 0 0 5px var(--danger); }
+    }
+    .status-light{
+        width: 15px; height: 15px; border-radius: 50%; display: inline-block; margin-right: 10px;
+    }
+    .status-light.ok { background-color: var(--ok); animation: blink-green 1s infinite alternate; }
+    .status-light.warn { background-color: var(--warn); animation: blink-yellow 1s infinite alternate; }
+    .status-light.danger { background-color: var(--danger); animation: blink-red 0.5s infinite alternate; }
+
+
+    /* Horizontal Scroller (Toolbox, Solutions, Learning) */
+    .horizontal-scroller{
+        display: flex;
+        overflow-x: auto;
+        padding: 1rem 0;
+        gap: 1.5rem;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: thin;
+        scrollbar-color: var(--accent) var(--card);
+    }
+    .scroller-item{
+        flex: 0 0 300px; /* Fixed width for scrolling items */
+        scroll-snap-align: start;
+        background-color: var(--card);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 4px 10px var(--glass-dark);
+        border: 1px solid var(--glass);
+        transition: all 0.3s ease;
+        position: relative;
+    }
+    .scroller-item:hover{
+        transform: translateY(-5px) scale(1.02);
+    }
+    .scroller-title{
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 0.5rem;
+    }
+
+    /* LLM Output Styling */
+    .llm-output-card {
+        background-color: var(--glass);
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        border-left: 5px solid var(--accent);
+        margin-top: 1rem;
+        white-space: pre-wrap;
+        font-size: 1rem;
+        line-height: 1.7;
+    }
+    .llm-output-card h3 {
+        color: var(--accent);
+        margin-top: 0.5rem;
+        font-size: 1.4rem;
+    }
+    .llm-output-card ul {
+        list-style-type: disc;
+        padding-left: 20px;
+        margin-top: 10px;
+    }
+    
+    /* Global Map Styles */
+    .map-container {
+        position: relative;
+        width: 100%;
+        max-width: 900px;
+        aspect-ratio: 16 / 9;
+        margin: 2rem auto;
+        background-color: #0b1a25; /* Dark background for map */
+        border-radius: 1rem;
+        box-shadow: 0 0 20px var(--glass-dark);
+        overflow: hidden;
+    }
+    .map-svg {
+        width: 100%;
+        height: 100%;
+    }
+    .map-node {
+        transition: fill 0.5s, transform 0.5s;
+        cursor: pointer;
+    }
+    .map-node:hover {
+        transform: scale(1.5);
+    }
+    .map-label{ fill: var(--muted); font-size: 12px; pointer-events:none; }
+    .map-legend{ position:absolute; left:10px; top:10px; background-color: var(--card); border:1px solid var(--glass); border-radius:8px; padding:0.5rem 0.75rem; display:flex; gap:0.75rem; align-items:center; }
+    .legend-item{ display:flex; align-items:center; gap:0.4rem; }
+    .legend-dot{ width:10px; height:10px; border-radius:50%; }
+    .map-controls{ position:absolute; right:10px; top:10px; display:flex; gap:0.5rem; flex-wrap: wrap; align-items:center; }
+    .map-btn{ background:var(--card); border:1px solid var(--glass); color:var(--text); padding:0.25rem 0.5rem; border-radius:6px; cursor:pointer; }
+    .map-select, .map-range{ background:var(--card); border:1px solid var(--glass); color:var(--text); border-radius:6px; padding:0.25rem 0.5rem; }
+
+    /* Tooltip/Infobox */
+    .node-tooltip {
+        position: absolute;
+        background-color: var(--card);
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 5px 15px var(--glass-dark);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.3s;
+        z-index: 50;
+        min-width: 200px;
+        border: 1px solid var(--accent);
+    }
+    .node-tooltip.active {
+        opacity: 1;
+    }
+
+    /* Quiz specific styles */
+    .quiz-stats {
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        background-color: var(--glass);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        align-items: center;
+    }
+    .quiz-options-container {
+        display: grid;
+        gap: 0.5rem;
+    }
+    .quiz-question-box {
+        background-color: var(--glass);
+        padding: 1.5rem;
+        border-radius: 0.75rem;
+        border-left: 4px solid var(--accent);
+        min-height: 100px;
+    }
+
+    /* ================== Buttons & Inputs ================== */
+    .btn{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      font-weight: 600;
+      text-align: center;
+      transition: all 0.3s ease;
+      border: none;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    .btn-primary{
+      background-color: var(--accent);
+      color: var(--bg);
+    }
+    .btn-primary:hover{
+      background-color: var(--accent-2);
+      box-shadow: 0 6px 12px rgba(0, 240, 240, 0.4);
+    }
+    .btn-secondary {
+        background-color: var(--card);
+        color: var(--accent);
+        border: 2px solid var(--accent);
+    }
+    .btn-secondary:hover {
+        background-color: var(--glass);
+        color: var(--text);
+        box-shadow: 0 6px 12px rgba(255, 255, 255, 0.1);
+    }
+    .quiz-option{
+        background-color: var(--card);
+        color: var(--text);
+        border: 2px solid var(--muted);
+        width: 100%;
+        padding: 1rem;
+        justify-content: flex-start;
+        transition: all 0.2s;
+    }
+    .quiz-option:hover{
+        border-color: var(--accent);
+        background-color: var(--glass);
+    }
+    .quiz-option.correct{
+        background-color: var(--ok);
+        color: var(--bg);
+        border-color: var(--ok);
+    }
+    .quiz-option.incorrect{
+        background-color: var(--danger);
+        color: var(--bg);
+        border-color: var(--danger);
+    }
+
+    /* Loader/Spinner */
+    .loader {
+      border: 4px solid var(--glass);
+      border-top: 4px solid var(--accent);
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+      margin-right: 0.5rem;
+      display: none;
+    }
+    .btn.loading .loader {
+      display: inline-block;
+    }
+    .btn.loading span {
+        visibility: hidden;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Modal Styling */
+    .modal {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0, 0, 0, 0.85);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 2000;
+    }
+    .modal.active {
+        display: flex;
+    }
+    .modal-content {
+        background: var(--card);
+        padding: 2rem;
+        border-radius: 1rem;
+        max-width: 800px;
+        max-height: 90vh;
+        width: 90%;
+        overflow-y: auto;
+        position: relative;
+        animation: scaleIn 0.3s ease-out;
+    }
+    @keyframes scaleIn {
+        from { transform: scale(0.9); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+    .modal-close-btn {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 1.5rem;
+        color: var(--muted);
+        cursor: pointer;
+        background: none;
+        border: none;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+        .sidebar { width: 220px; }
+        .dashboard-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+        body { flex-direction: column; overflow-y: auto; }
+        .sidebar { 
+            width: 100%; 
+            height: auto; 
+            padding: 0.75rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            max-height: 42vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            border-bottom: 1px solid var(--glass);
+            box-shadow: 0 2px 10px var(--glass-dark);
+        }
+        .logo { margin-bottom: 0.5rem; font-size: 1.5rem; }
+        .nav-list { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 0.5rem; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+        .nav-item { flex: 0 0 auto; }
+        .nav-item a { padding: 0.5rem 0.75rem; margin-bottom: 0; border-radius: 999px; white-space: nowrap; scroll-snap-align: start; }
+        .nav-item a:hover { transform: none; }
+        .nav-item a.active { box-shadow: none; }
+        .theme-toggle { position: absolute; right: 0.75rem; top: 0.75rem; margin-top: 0; font-size: 1.1rem; }
+        .main-content { padding: 0.75rem; overflow-y: visible; }
+        .dashboard-grid { grid-template-columns: 1fr; gap: 1rem; }
+        .scroller-item { flex: 0 0 85%; }
+        h1 { font-size: 1.8rem; }
+        h2 { font-size: 1.4rem; }
+        .metric-value { font-size: 2rem; }
+    }
+    @media (max-width: 480px) {
+        .sidebar { padding: 0.75rem; }
+        .nav-item { flex-basis: 100%; }
+        .nav-item a { padding: 0.5rem 0.75rem; font-size: 0.95rem; }
+        .main-content { padding: 0.75rem; }
+        .card { padding: 1rem; }
+        .dashboard-grid { gap: 1rem; }
+        .metric-value { font-size: 1.6rem; }
+        h1 { font-size: 1.5rem; }
+        h2 { font-size: 1.2rem; }
+        .scroller-item { flex: 0 0 95%; }
+        .map-container { margin: 1rem auto; max-width: 100%; }
+        .modal-content { width: 95%; padding: 1rem; }
+        .log-table { display: block; overflow-x: auto; }
+        .log-table th, .log-table td { white-space: nowrap; }
+    }
+  </style>
+
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-icon">🛡️</span> CyberShield
+    </div>
+    <nav>
+      <ul class="nav-list">
+        <li class="nav-item"><a href="#home" data-target="home">📊 儀表板</a></li>
+        <li class="nav-item"><a href="#threat-analysis" data-target="threat-analysis">🛡️ 威脅分析</a></li>
+        <li class="nav-item"><a href="#solutions" data-target="solutions">💡 解決方案</a></li>
+        <li class="nav-item"><a href="#toolbox" data-target="toolbox">🛠️ 資訊工具箱</a></li>
+        <li class="nav-item"><a href="#learning" data-target="learning">📚 學習中心</a></li>
+        <li class="nav-item"><a href="#core" data-target="core">🌟 核心能力</a></li>
+        <li class="nav-item"><a href="#quiz" data-target="quiz">🧠 互動測驗</a></li>
+        <li class="nav-item"><a href="#support" data-target="support">📞 技術支援</a></li>
+        <li class="nav-item"><a href="#business" data-target="business">💼 業務諮詢</a></li>
+        <li class="nav-item"><a href="#media" data-target="media">📰 媒體中心</a></li>
+        <li class="nav-item"><a href="#recruitment" data-target="recruitment">🚀 人才招募</a></li>
+      </ul>
+    </nav>
+    <span id="theme-toggle" class="theme-toggle">🌙 切換主題</span>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- ============================================== -->
+    <!-- 1. 儀表板 (Dashboard) Section - 強化版 -->
+    <!-- ============================================== -->
+    <section id="home" class="section active">
+      <h1>🌐 全球資安監控總覽</h1>
+
+
+      <!-- Gemini API Infosec Introduction -->
+      <div class="card" style="margin-bottom: 2rem;">
+        <div class="card-title">💡 資安重要性與核心價值 (Gemini AI 解讀)</div>
+        <p style="color:var(--muted)">點擊按鈕，由 AI 生成一篇關於資訊安全重要性的專業介紹。</p>
+        <button id="infosec-intro-btn" class="btn btn-secondary" style="margin-top: 1rem;">
+            <div class="loader"></div>
+            <span>生成資安介紹</span>
+        </button>
+        <div id="infosec-intro-output" class="llm-output-card" style="display: none;"></div>
+      </div>
+
+      <div class="card" style="margin-bottom: 1rem;">
+        <div class="card-title">🔐 API Key 管理</div>
+        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+          <input type="password" id="api-key-input" class="form-input" placeholder="輸入 Gemini API Key" style="flex:1; min-width:220px;">
+          <label style="display:flex; align-items:center; gap:0.25rem; color:var(--muted);"><input type="checkbox" id="api-nosave">不保存</label>
+          <button id="save-api-key-btn" class="btn btn-primary">儲存</button>
+          <span id="api-mode-indicator" style="color:var(--muted); margin-left:0.5rem;"></span>
+        </div>
+      </div>
+      <h2>📈 即時安全概況</h2
+      <div style="display:flex; gap:0.75rem; align-items:center; margin-bottom:1rem; flex-wrap:wrap;">
+        <button id="pause-toggle" class="btn btn-secondary">⏸️ 暫停更新</button>
+        <label style="color:var(--muted)">更新間隔</label>
+        <select id="update-interval" class="form-input" style="width:120px;">
+          <option value="500">0.5 秒</option>
+          <option value="1000">1 秒</option>
+          <option value="2000" selected>2 秒</option>
+          <option value="5000">5 秒</option>
+        </select>
+        <button id="export-csv-btn" class="btn btn-primary">匯出 CSV</button>
+        <button id="export-png-btn" class="btn btn-secondary">匯出圖表 PNG</button>
+        <button id="export-zip-btn" class="btn btn-secondary">全部匯出 ZIP</button>
+      </div>>
+      <div class="dashboard-grid">
+        
+        <!-- Metric Card 1: Total Traffic -->
+        <div class="card">
+          <div class="card-title"><span class="icon">📊</span>今日總流量 (GB)</div>
+          <div id="metric-traffic" class="metric-value counter-up" style="color:var(--accent)">1,500</div>
+          <div class="metric-label">每 2 秒更新一次</div>
+        </div>
+
+        <!-- Metric Card 2: Attacks Blocked -->
+        <div class="card">
+          <div class="card-title"><span class="icon">🧱</span>攻擊封鎖次數</div>
+          <div id="metric-blocked" class="metric-value counter-up" style="color:var(--ok)">12,458</div>
+          <div class="metric-label">每秒動態累加</div>
+        </div>
+
+        <!-- Metric Card 3: Packet Cleaning Rate -->
+        <div class="card">
+          <div class="card-title"><span class="icon">💦</span>封包清洗率</div>
+          <div id="metric-clean-rate" class="metric-value counter-up" style="color:var(--warn)">99.12%</div>
+          <div class="metric-label">在 98%~100% 間波動</div>
+        </div>
+
+        <!-- Metric Card 4: System Status -->
+        <div class="card">
+          <div class="card-title"><span id="status-light" class="status-light ok"></span>系統狀態</div>
+          <div id="metric-status" class="metric-value" style="color:var(--ok)">🟢 穩定運行</div>
+          <div class="metric-label">安全防禦活動中</div>
+        </div>
+
+        <div class="card" style="grid-column: span 2 / span 2;">
+            <div class="card-title"><span class="icon">📉</span>流量即時比例趨勢圖 (過去 30 秒)</div>
+            <div style="position: relative; height: 150px; width: 100%;">
+              <canvas id="trafficTrendChart"></canvas>
+            </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">🧨</span>攻擊類型分佈 (過去 30 秒)</div>
+          <div style="position: relative; height: 150px; width: 100%;">
+            <canvas id="attackDistChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Tool: Packet Loss Simulator -->
+        <div class="card">
+            <div class="card-title"><span class="icon">🔥</span>封包遺失模擬器</div>
+            <p style="font-size:0.9rem; color:var(--muted)">點擊按鈕，模擬網路中出現隨機的封包遺失，測試系統彈性。</p>
+            <button id="packet-loss-btn" class="btn btn-danger" style="margin-top: 0.5rem; width: 100%;">
+                <div class="loader"></div>
+                <span>啟動 10 秒模擬</span>
+            </button>
+            <p id="packet-loss-output" style="color:var(--danger); font-weight: 600; margin-top: 1rem;"></p>
+        </div>
+
+         <!-- Metric Card 5: Threat Alerts -->
+        <div class="card">
+            <div class="card-title"><span class="icon">🚨</span>威脅警報</div>
+            <div id="threat-alerts" class="metric-value" style="color:var(--danger)">5</div>
+            <div class="metric-label">高危險警報數量</div>
+        </div>
+      </div>
+      
+      <!-- Global Security Node Map -->
+      <h2>📍 全球安全節點分布圖</h2>
+      <div class="map-container">
+        <!-- Simplified SVG World Map with Nodes -->
+        <svg id="world-map-svg" class="map-svg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet">
+            <!-- Simplified background map (just a shape for context) -->
+            <path fill="#1a3240" d="M0 0h1000v500H0z"/>
+            <text x="500" y="250" font-size="20" fill="#3a5a70" text-anchor="middle">全球地理模擬圖 (Simplified)</text>
+            <!-- Nodes: x/y coordinates are scaled 0-1000 -->
+            <circle class="map-node" id="node-taipei" cx="800" cy="350" r="10" fill="#00f0f0" data-city="台北" data-status="🟢 正常" data-ping="15ms"/>
+            <circle class="map-node" id="node-tokyo" cx="850" cy="300" r="10" fill="#00f0f0" data-city="東京" data-status="🟢 正常" data-ping="30ms"/>
+            <circle class="map-node" id="node-london" cx="450" cy="200" r="10" fill="#00f0f0" data-city="倫敦" data-status="🟡 警示" data-ping="150ms"/>
+            <circle class="map-node" id="node-newyork" cx="250" cy="250" r="10" fill="#00f0f0" data-city="紐約" data-status="🔴 攻擊" data-ping="80ms"/>
+            <circle class="map-node" id="node-mumbai" cx="650" cy="350" r="10" fill="#00f0f0" data-city="孟買" data-status="🟢 正常" data-ping="120ms"/>
+            <circle class="map-node" id="node-singapore" cx="780" cy="380" r="10" fill="#00f0f0" data-city="新加坡" data-status="🟢 正常" data-ping="45ms"/>
+            <circle class="map-node" id="node-seoul" cx="820" cy="280" r="10" fill="#00f0f0" data-city="首爾" data-status="🟡 警示" data-ping="55ms"/>
+            <circle class="map-node" id="node-hongkong" cx="780" cy="330" r="10" fill="#00f0f0" data-city="香港" data-status="🟢 正常" data-ping="40ms"/>
+            <circle class="map-node" id="node-sydney" cx="900" cy="420" r="10" fill="#00f0f0" data-city="悉尼" data-status="🟢 正常" data-ping="95ms"/>
+            <circle class="map-node" id="node-paris" cx="470" cy="210" r="10" fill="#00f0f0" data-city="巴黎" data-status="🟢 正常" data-ping="140ms"/>
+            <circle class="map-node" id="node-berlin" cx="500" cy="200" r="10" fill="#00f0f0" data-city="柏林" data-status="🟡 警示" data-ping="150ms"/>
+            <circle class="map-node" id="node-sanfrancisco" cx="180" cy="260" r="10" fill="#00f0f0" data-city="舊金山" data-status="🟢 正常" data-ping="90ms"/>
+            <circle class="map-node" id="node-toronto" cx="230" cy="220" r="10" fill="#00f0f0" data-city="多倫多" data-status="🟢 正常" data-ping="85ms"/>
+            <circle class="map-node" id="node-dubai" cx="700" cy="320" r="10" fill="#00f0f0" data-city="杜拜" data-status="🟡 警示" data-ping="110ms"/>
+            <circle class="map-node" id="node-saopaulo" cx="300" cy="400" r="10" fill="#00f0f0" data-city="聖保羅" data-status="🟢 正常" data-ping="180ms"/>
+            <circle class="map-node" id="node-johannesburg" cx="550" cy="420" r="10" fill="#00f0f0" data-city="約翰尼斯堡" data-status="🟡 警示" data-ping="200ms"/>
+        </svg>
+        <div id="node-tooltip" class="node-tooltip"></div>
+      </div>
+
+
+
+      <!-- Log Card -->
+      <h2 style="margin-top: 3rem;">📜 詳細系統日誌</h2>
+      <div class="card">
+        <div class="card-title"><span class="icon">📜</span>最新安全日誌</div
+        <div style="display:flex; gap:0.75rem; align-items:center; margin-top:0.5rem; flex-wrap:wrap;">
+          <input type="text" id="log-filter-input" class="form-input" placeholder="輸入關鍵字過濾：事件類型/狀態/IP" style="flex:1;">
+          <label style="color:var(--muted)">顯示筆數</label>
+          <select id="log-limit-select" class="form-input" style="width:100px;">
+            <option value="10">10</option>
+            <option value="20" selected>20</option>
+            <option value="50">50</option>
+          </select>
+          <button id="clear-log-filter-btn" class="btn btn-secondary">清除</button>
+        </div>>
+        <table class="log-table" style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+            <thead>
+                <tr>
+                    <th style="color:var(--accent); padding: 0.75rem 1rem; border-bottom: 1px solid var(--glass);">時間</th>
+                    <th style="color:var(--accent); padding: 0.75rem 1rem; border-bottom: 1px solid var(--glass);">事件類型</th>
+                    <th style="color:var(--accent); padding: 0.75rem 1rem; border-bottom: 1px solid var(--glass);">來源 IP</th>
+                    <th style="color:var(--accent); padding: 0.75rem 1rem; border-bottom: 1px solid var(--glass);">狀態</th>
+                </tr>
+            </thead>
+            <tbody id="log-table-body">
+                <tr><td>09:01:22</td><td>DDoS 攻擊</td><td>203.0.113.44</td><td style="color:var(--ok)">已阻擋</td></tr>
+                <tr><td>09:02:05</td><td>惡意軟體偵測</td><td>192.0.2.101</td><td style="color:var(--danger)">隔離</td></tr>
+                <tr><td>09:03:15</td><td>SQL 注入嘗試</td><td>198.51.100.2</td><td style="color:var(--ok)">已阻擋</td></tr>
+                <tr><td>09:04:50</td><td>異常登入</td><td>10.0.0.5</td><td style="color:var(--warn)">警示</td></tr>
+            </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- ============================================== -->
+    <!-- 2. 威脅分析 (Threat Analysis) Section - 強化版 -->
+    <!-- ============================================== -->
+    <section id="threat-analysis" class="section">
+      <h1>🛡️ 威脅分析與防禦建議</h1>
+
+      
+      <!-- LLM Feature 1: Grounded Threat Explanation -->
+      <div class="card">
+        <div class="card-title"><span class="icon">✨</span>威脅深度分析 (Gemini AI)</div>
+        <p style="color:var(--muted)">輸入任何資安術語或威脅名稱，讓 AI 為您提供最新的解釋、影響與防禦策略。</p>
+        <div class="form-group" style="display:flex; gap: 1rem;">
+            <input type="text" id="threat-input" class="form-input" placeholder="例如：Ransomware, Zero Trust, Phishing" style="flex-grow:1;">
+            <button id="analyze-threat-btn" class="btn btn-primary">
+                <div class="loader"></div>
+                <span>✨ 深入分析威脅</span>
+            </button>
+        </div>
+        
+        <h2>分析結果與最新情報</h2>
+        <div id="threat-explanation-output" class="llm-output-card">
+            請輸入一個資安術語並點擊按鈕開始分析...
+        </div>
+        <div id="threat-sources" style="font-size: 0.9rem; color: var(--muted); margin-top: 1rem;"></div>
+      </div>
+      
+    </section>
+
+    <!-- ============================================== -->
+    <!-- 3. 解決方案 (Solutions) Section -->
+    <!-- ============================================== -->
+    <section id="solutions" class="section">
+        <h1>💡 企業資安解決方案</h1>
+
+        
+        <!-- Solutions Architecture Diagram Introduction (Simulated) -->
+        <div class="card" style="margin-bottom: 2rem;">
+            <div class="card-title">🌐 解決方案架構圖與介紹</div>
+            <p style="color:var(--muted)">點擊按鈕，由 AI 生成一份針對整體解決方案架構的詳盡介紹。</p>
+            <button id="solution-arch-btn" class="btn btn-secondary" style="margin-top: 1rem;">
+                <div class="loader"></div>
+                <span>生成架構介紹</span>
+            </button>
+            <div id="solution-arch-output" class="llm-output-card" style="display: none;"></div>
+            
+            <div style="background-color: var(--bg); border: 2px dashed var(--accent); padding: 2rem; border-radius: 0.75rem; text-align: center; margin-top: 1.5rem;">
+                <!-- Simulated Architecture Diagram -->
+                <p style="color: var(--accent); font-weight: bold;">[模擬] 企業級資安解決方案架構圖</p>
+                <p style="color: var(--muted); font-size: 0.9rem;">(Zero Trust Core - Cloud Defense - EDR - SOC Platform)</p>
+            </div>
+        </div>
+
+        <h2>📦 50+ 資安解決方案 (橫向滾動)</h2>
+        <p style="color:var(--muted); margin-bottom: 1rem;">點擊「了解詳情」按鈕，將由 AI 生成該方案的專業介紹。</p>
+        <div id="solutions-list" class="horizontal-scroller">
+            <!-- Solutions will be generated here -->
+        </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- 4. 資訊工具箱 (Toolbox) Section -->
+    <!-- ============================================== -->
+    <section id="toolbox" class="section">
+        <h1>🛠️ 資訊工具箱與 AI 互動</h1>
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-title">🛡️ 安全標頭自檢</div>
+          <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+            <input type="url" id="headers-url-input" class="form-input" placeholder="輸入要檢查的網址 (需允許 CORS)" style="flex:1; min-width:260px;">
+            <button id="headers-check-btn" class="btn btn-secondary">檢查標頭</button>
+          </div>
+          <div id="headers-check-output" class="llm-output-card" style="margin-top:0.75rem; display:none;"></div>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-title">📧 DMARC / SPF 模擬檢查</div>
+          <div style="display:grid; gap:0.5rem; grid-template-columns:1fr;">
+            <input type="text" id="dmarc-domain-input" class="form-input" placeholder="輸入網域，例如：example.com">
+            <textarea id="dmarc-txt-input" class="form-input" rows="2" placeholder="（選填）貼上 _dmarc TXT 內容"></textarea>
+            <textarea id="spf-txt-input" class="form-input" rows="2" placeholder="（選填）貼上 SPF TXT 內容"></textarea>
+            <button id="dmarc-check-btn" class="btn btn-secondary">模擬檢查</button>
+          </div>
+          <div id="dmarc-check-output" class="llm-output-card" style="margin-top:0.75rem; display:none;"></div>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-title">🍪 Cookie 屬性檢查</div>
+          <textarea id="cookie-input" class="form-input" rows="2" placeholder="貼上 Set-Cookie 標頭或 Cookie 字串"></textarea>
+          <button id="cookie-check-btn" class="btn btn-secondary" style="margin-top:0.5rem;">分析 Cookie</button>
+          <div id="cookie-check-output" class="llm-output-card" style="margin-top:0.75rem; display:none;"></div>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-title">🔗 混合載入檢測</div>
+          <p style="color:var(--muted)">於 HTTPS 頁面檢查是否載入 HTTP 資源</p>
+          <button id="mixed-check-btn" class="btn btn-secondary">掃描頁面</button>
+          <div id="mixed-check-output" class="llm-output-card" style="margin-top:0.75rem; display:none;"></div>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-title">🧾 CVE 摘要與趨勢</div>
+          <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+            <input type="text" id="cve-keyword-input" class="form-input" placeholder="輸入產品/關鍵字，例如：OpenSSL、Chrome" style="flex:1; min-width:260px;">
+            <button id="cve-fetch-btn" class="btn btn-secondary">取得摘要</button>
+          </div>
+          <div id="cve-output" class="llm-output-card" style="margin-top:0.75rem; display:none;"></div>
+        </div>
+
+        <!-- AI Interaction: Problem Solver -->
+        <div class="card" style="margin-bottom: 2rem;">
+            <div class="card-title">🧠 AI 工具推薦顧問</div>
+            <p style="color:var(--muted)">描述您遇到的資安或網路問題，AI 會推薦相關的工具來幫助您解決。</p>
+            <div class="form-group" style="display:flex; gap: 1rem;">
+                <input type="text" id="tool-problem-input" class="form-input" placeholder="例如：我的網路速度很慢，該怎麼辦？" style="flex-grow:1;">
+                <button id="tool-recommend-btn" class="btn btn-primary">
+                    <div class="loader"></div>
+                    <span>推薦工具</span>
+                </button>
+            </div>
+            <div id="tool-recommend-output" class="llm-output-card">
+                AI 推薦結果將顯示於此...
+            </div>
+        </div>
+
+        <h2>⚙️ 50+ 實用資訊工具 (橫向滾動)</h2>
+        <p style="color:var(--muted); margin-bottom: 1rem;">點擊「啟動功能」按鈕，將由 AI 說明該工具的功能與使用介紹。</p>
+        <div id="toolbox-list" class="horizontal-scroller">
+            <!-- Toolbox items will be generated here -->
+        </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- 5. 學習中心 (Learning Center) Section -->
+    <!-- ============================================== -->
+    <section id="learning" class="section">
+        <h1>📚 學習中心：資安意識與進修</h1>
+
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="card-title">🔐 密碼強度與雜湊教學</div>
+          <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+            <input type="text" id="password-demo-input" class="form-input" placeholder="輸入測試密碼" style="flex:1; min-width:220px;">
+            <span id="password-strength-output" style="color:var(--muted);"></span>
+            <button id="password-hash-btn" class="btn btn-secondary">計算 SHA-256</button>
+          </div>
+          <div id="password-hash-output" class="llm-output-card" style="margin-top:0.75rem; display:none;"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="card-title">🎣 釣魚郵件判斷與模擬</div>
+          <textarea id="phish-text-input" class="form-input" rows="4" placeholder="貼上疑似釣魚郵件內容或連結..."></textarea>
+          <button id="phish-check-btn" class="btn btn-primary" style="margin-top:0.75rem;">分析內容</button>
+          <div id="phish-result-output" class="llm-output-card" style="margin-top:0.75rem; display:none;"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="card-title">🧪 CSRF/XSS 安全編碼小實驗</div>
+          <textarea id="xss-input" class="form-input" rows="3" placeholder="嘗試輸入含事件或 script 的 HTML 片段"></textarea>
+          <button id="xss-sanitize-btn" class="btn btn-secondary" style="margin-top:0.5rem;">清洗並顯示</button>
+          <div id="xss-output" class="llm-output-card" style="margin-top:0.75rem; display:none;"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="card-title">🔑 MFA TOTP 體驗</div>
+          <input type="text" id="totp-secret-input" class="form-input" placeholder="輸入 Base32 Secret（例如 JBSWY3DPEHPK3PXP）">
+          <button id="totp-generate-btn" class="btn btn-secondary" style="margin-top:0.5rem;">產生動態碼</button>
+          <div id="totp-output" class="llm-output-card" style="margin-top:0.75rem; display:none;"></div>
+        </div>
+
+        <h2>📖 50+ 課程、報告與指南 (橫向滾動)</h2>
+        <p style="color:var(--muted); margin-bottom: 1rem;">點擊「進入閱讀」按鈕，將由 AI 生成該主題的學習內容。</p>
+        <div id="learning-list" class="horizontal-scroller">
+            <!-- Learning items will be generated here -->
+        </div>
+
+        <h2 style="margin-top: 3rem;">🔗 相關影片與資源</h2>
+        <div class="horizontal-scroller">
+            <div class="scroller-item" style="flex-basis: 250px;">
+                <div class="scroller-title">資安趨勢分析 (YouTube)</div>
+                <p style="font-size:0.9rem; color:var(--muted)">最新網路威脅的深入解析。</p>
+                <a href="https://www.youtube.com/watch?v=mock_video_id" target="_blank" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;">觀看影片</a>
+            </div>
+            <div class="scroller-item" style="flex-basis: 250px;">
+                <div class="scroller-title">官方資安報告 (External Link)</div>
+                <p style="font-size:0.9rem; color:var(--muted)">年度資安白皮書與統計數據。</p>
+                <a href="https://www.example.com/report" target="_blank" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;">前往網址</a>
+            </div>
+             <div class="scroller-item" style="flex-basis: 250px;">
+                <div class="scroller-title">零信任架構教學 (Course)</div>
+                <p style="font-size:0.9rem; color:var(--muted)">從基礎到實戰的完整課程。</p>
+                <a href="https://www.example.com/course" target="_blank" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;">前往網址</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- 核心能力 (Core Capabilities) Section -->
+    <section id="core" class="section">
+      <h1>🌟 四大核心能力</h1>
+
+      <h2>四大核心能力</h2>
+      <div class="horizontal-scroller">
+        <div class="scroller-item">
+          <div class="scroller-title">1️⃣ 零信任網路存取 (ZTNA)</div>
+          <p>永不信任、持續驗證；嚴格身份驗證與授權，僅允許授權主體存取特定資源。</p>
+          <ul style="list-style-type:disc; padding-left:20px;">
+            <li>功能：零信任存取與持續驗證</li>
+            <li>功能：最小權限、避免內網暴露</li>
+            <li>特點：取代 VPN、細粒度控制、支援遠端與合作夥伴</li>
+          </ul>
+        </div>
+        <div class="scroller-item">
+          <div class="scroller-title">2️⃣ 雲端存取安全代理 (CASB)</div>
+          <p>監控雲端服務存取，提供 DLP、威脅防護與合規監控，保障雲端數據安全。</p>
+          <ul style="list-style-type:disc; padding-left:20px;">
+            <li>功能：保護 SaaS 存取、加密、認證、行為監控</li>
+            <li>特點：防未授權存取與外洩</li>
+          </ul>
+        </div>
+        <div class="scroller-item">
+          <div class="scroller-title">3️⃣ 安全網路閘道 (SWG)</div>
+          <p>保護 Web 存取安全，過濾惡意網站、阻擋釣魚，控制網路流量。</p>
+          <ul style="list-style-type:disc; padding-left:20px;">
+            <li>功能：URL 過濾、惡意軟體防護、監測不當活動</li>
+            <li>特點：與 DLP 整合、員工日常流量防護</li>
+          </ul>
+        </div>
+        <div class="scroller-item">
+          <div class="scroller-title">4️⃣ 防火牆即服務 (FWaaS)</div>
+          <p>雲端交付防火牆能力，提供入侵防禦、流量過濾與應用控制。</p>
+          <ul style="list-style-type:disc; padding-left:20px;">
+            <li>功能：保護企業邊界、檢測並阻擋威脅</li>
+            <li>特點：降低硬體維護、支援多站點、提供 IPS</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>SSE 安全服務邊緣的優勢</h2>
+      <div class="horizontal-scroller">
+        <div class="scroller-item">
+          <div class="scroller-title">統一安全策略</div>
+          <p>整合多項安全功能於單一平台，簡化管理並降低成本。</p>
+        </div>
+        <div class="scroller-item">
+          <div class="scroller-title">支援零信任模型</div>
+          <p>更精細的存取控制與全面威脅防護，提升整體安全。</p>
+        </div>
+        <div class="scroller-item">
+          <div class="scroller-title">即時威脅防禦</div>
+          <p>持續監控並在攻擊發生時快速阻擋。</p>
+        </div>
+        <div class="scroller-item">
+          <div class="scroller-title">遠距辦公安全</div>
+          <p>在安全存取保護下提升效率，保障任意地點工作。</p>
+        </div>
+      </div>
+
+      <h2>CIA 資訊安全三要素</h2>
+      <div class="horizontal-scroller">
+        <div class="scroller-item">
+          <div class="scroller-title">機密性 (Confidentiality)</div>
+          <ul style="list-style-type:disc; padding-left:20px;">
+            <li>措施：加密、密鑰管理、存取控制、資料分類</li>
+            <li>案例：AES-256 加密與 RBAC 存取控管</li>
+          </ul>
+        </div>
+        <div class="scroller-item">
+          <div class="scroller-title">完整性 (Integrity)</div>
+          <ul style="list-style-type:disc; padding-left:20px;">
+            <li>措施：雜湊簽章、不可變日誌、雙人審核</li>
+            <li>案例：SHA-256 驗證與多方核准異動</li>
+          </ul>
+        </div>
+        <div class="scroller-item">
+          <div class="scroller-title">可用性 (Availability)</div>
+          <ul style="list-style-type:disc; padding-left:20px;">
+            <li>措施：高可用架構、備援演練、DDoS 緩解</li>
+            <li>案例：多區部署、自動故障切換與清洗服務</li>
+          </ul>
+        </div>
+        <div class="scroller-item">
+          <div class="scroller-title">延伸能力</div>
+          <ul style="list-style-type:disc; padding-left:20px;">
+            <li>身份認證與授權：多因子與最小權限</li>
+            <li>可歸責性：完整稽核軌跡與告警流程</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- 6. 互動測驗 (Quiz) Section - 強化版 -->
+    <!-- ============================================== -->
+    <section id="quiz" class="section">
+      <h1>🧠 資安意識挑戰測驗</h1>
+
+      
+      <div class="card" style="margin-bottom: 2rem;">
+        <div class="card-title">ℹ️ 資訊安全意識入門</div>
+        <p>資訊安全是數位時代的基石。透過定期的測驗與學習，您可以有效提升對網路威脅的識別能力與防範技巧。本測驗包含 50 道題目，旨在挑戰並強化您的資安知識。</p>
+      </div>
+
+      <div class="card" style="max-width: 900px; margin: 0 auto;">
+        <div class="card-title">資安知識測驗</div>
+        
+        <div class="quiz-stats">
+            <div style="flex-grow: 1;">
+                <p id="score-display" style="font-size: 1.2rem; font-weight: bold; color: var(--accent);">得分：0 / 0</p>
+                <div style="margin-top: 0.5rem;">
+                    <button id="read-question-btn" class="btn btn-secondary" style="width: 100%;">
+                        <div class="loader"></div>
+                        <span>🔊 朗讀問題</span>
+                    </button>
+                </div>
+            </div>
+            <!-- Quiz Pie Chart -->
+            <div style="height: 150px; width: 150px; margin: 0 auto;">
+                <canvas id="quizPieChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="quiz-question-box" style="margin-top: 1rem;">
+            <h2 id="question-text" style="border: none; margin: 0; padding: 0;">載入中...</h2>
+        </div>
+        
+        <div id="options-container" class="quiz-options-container" style="margin-top: 1.5rem;">
+          <!-- Quiz options will be inserted here -->
+        </div>
+
+        <div id="result-message" style="margin-top: 1rem; font-weight: 600;"></div>
+
+        <div class="btn-group" style="justify-content: space-between;">
+          <button id="next-btn" class="btn btn-primary" style="display:none;">下一題 &raquo;</button>
+          <button id="restart-btn" class="btn btn-primary" style="display:none;">重新開始</button>
+        </div>
+      </div>
+    </section>
+    
+    <!-- ============================================== -->
+    <!-- 7. 技術支援 (Technical Support) Section -->
+    <!-- ============================================== -->
+    <section id="support" class="section">
+        <h1>📞 技術支援中心</h1>
+
+        
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-title">緊急聯繫電話</div>
+                <div class="metric-value" style="color: var(--danger);">+886 0907350113</div>
+                <div class="metric-label">24/7 全年無休緊急支援</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Email 聯絡信箱</div>
+                <div class="metric-value" style="font-size: 2rem; color: var(--accent);">j0917326812@gmail.com</div>
+                <div class="metric-label">一般技術諮詢與文件提交</div>
+            </div>
+        </div>
+        
+        <h2 style="margin-top: 3rem;">服務單建立</h2>
+        <div class="card">
+            <form>
+                <div class="form-group">
+                    <label for="support-name" style="display: block; margin-bottom: 0.5rem;">聯絡人姓名</label>
+                    <input type="text" id="support-name" class="form-input" placeholder="您的姓名">
+                </div>
+                <div class="form-group">
+                    <label for="support-issue" style="display: block; margin-bottom: 0.5rem;">問題描述</label>
+                    <textarea id="support-issue" class="form-input" rows="5" placeholder="請詳細描述您遇到的問題..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">提交服務單</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- 8. 業務諮詢 (Business Consultation) Section -->
+    <!-- ============================================== -->
+    <section id="business" class="section">
+        <h1>💼 業務諮詢與合作</h1>
+
+        <div class="card">
+            <div class="card-title">企業合作洽談</div>
+            <p style="color:var(--muted)">我們的專家團隊提供客製化的資安解決方案規劃，以滿足您的業務需求。</p>
+            <ul style="padding-left: 20px; list-style-type: square; color: var(--text);">
+                <li>資安架構評估與設計</li>
+                <li>合規性與風險管理</li>
+                <li>長期戰略合作夥伴關係</li>
+            </ul>
+            <a href="mailto:j0917326812@gmail.com" class="btn btn-primary" style="margin-top: 1rem;">預約業務諮詢</a>
+        </div>
+        
+        <h2 style="margin-top: 3rem;">核心價值與願景</h2>
+        <div id="core-vision-output" class="llm-output-card">
+             <p style="color:var(--muted)">點擊上方按鈕以生成資安重要性介紹後，此處將自動填充企業核心價值與願景的詳盡介紹。</p>
+        </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- 9. 媒體中心 (Media) Section -->
+    <!-- ============================================== -->
+    <section id="media" class="section">
+        <h1>📰 媒體中心與新聞發佈</h1>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-title">最新發佈</div>
+                <p>CyberShield 發佈 2024 年度全球資安威脅報告。</p>
+                <p style="font-size:0.8rem; color:var(--muted)">2024年11月18日</p>
+                <button id="read-news-btn" class="btn btn-secondary" style="margin-top: 1rem;">閱讀新聞稿</button>
+            </div>
+            <div class="card">
+                <div class="card-title">媒體聯絡</div>
+                <p>請透過以下信箱聯繫我們的公關團隊，安排採訪或索取資訊。</p>
+                <div class="metric-value" style="font-size: 1.5rem; color: var(--accent);">media@cybershield.com</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- 10. 人才招募 (Recruitment) Section -->
+    <!-- ============================================== -->
+    <section id="recruitment" class="section">
+        <h1>🚀 加入我們：資安英雄招募</h1>
+
+        <div class="card">
+            <div class="card-title">開放職位</div>
+            <ul style="padding-left: 20px; list-style-type: square; color: var(--text);">
+                <li>資安架構師 (Security Architect)</li>
+                <li>滲透測試專家 (Penetration Tester)</li>
+                <li>威脅情報分析師 (Threat Intel Analyst)</li>
+            </ul>
+            <button id="recruitment-list-btn" class="btn btn-primary" style="margin-top: 1rem;">查看所有職位空缺</button>
+        </div>
+    </section>
+  </main>
+
+  <!-- Global Modal for Details -->
+  <div id="detail-modal" class="modal">
+    <div class="modal-content">
+        <button class="modal-close-btn" id="modal-close-btn">&times;</button>
+        <h2 id="modal-title" style="border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; margin-top: 0;">詳情介紹</h2>
+        <div id="modal-body" class="llm-output-card" style="background: var(--bg); border: none; padding: 0;">
+            <!-- LLM generated content goes here -->
+        </div>
+    </div>
+  </div>
+
+
+<script>
+  // =================================================================
+  // Global Setup & Utilities
+  // =================================================================
+
+  // --- API Setup ---
+  let API_KEY = sessionStorage.getItem('CYBERSHIELD_API_KEY') || new URLSearchParams(location.search).get('apiKey') || "";
+  const GROUNDING_ENABLED = false;
+  const API_VERSION = "v1";
+  const TEXT_MODEL = "gemini-1.5-flash-002";
+  const TTS_MODEL = "gemini-1.5-flash-002";
+  const MODEL_CANDIDATES_TEXT = ["gemini-1.5-flash-002", "gemini-1.5-flash", "gemini-pro", "gemini-1.5-flash-latest"];
+  const MODEL_CANDIDATES_TTS = ["gemini-1.5-flash-002", "gemini-1.5-flash", "gemini-pro"];
+  const APP_VERSION = "1.0.0";
+
+  /**
+   * Universal fetch with exponential backoff for API calls.
+   */
+  async function fetchWithRetry(url, options, maxRetries = 3) {
+    for (let attempt = 0; attempt < maxRetries; attempt++) {
+      try {
+        const response = await fetch(url, options);
+        if (response.ok) {
+          return response;
+        } else if (response.status === 429 && attempt < maxRetries - 1) {
+          const delay = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
+          await new Promise(resolve => setTimeout(resolve, delay));
+          console.warn(`Rate limit hit, retrying in ${delay}ms... (Attempt ${attempt + 1}/${maxRetries})`);
+        } else {
+          const errorText = await response.text();
+          throw new Error(`API error: ${response.status} ${response.statusText} - ${errorText}`);
+        }
+      } catch (error) {
+        if (attempt === maxRetries - 1) {
+          console.error("Max retries reached. API call failed.", error);
+          throw error;
+        }
+        const delay = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
+        await new Promise(resolve => setTimeout(resolve, delay));
+        console.warn(`Fetch error, retrying in ${delay}ms... (Attempt ${attempt + 1}/${maxRetries})`);
+      }
+    }
+  }
+
+  // --- Modal Utility ---
+  const detailModal = document.getElementById('detail-modal');
+  const modalTitle = document.getElementById('modal-title');
+  const modalBody = document.getElementById('modal-body');
+  const modalCloseBtn = document.getElementById('modal-close-btn');
+
+  modalCloseBtn.addEventListener('click', () => {
+    detailModal.classList.remove('active');
+  });
+  detailModal.addEventListener('click', (e) => {
+    if (e.target === detailModal) {
+        detailModal.classList.remove('active');
+    }
+  });
+
+  function sanitizeHTML(input){
+    const allowed = new Set(['H1','H2','H3','H4','P','UL','LI','STRONG','EM','A','BR']);
+    const tmp = document.createElement('div'); tmp.innerHTML = String(input||'');
+    const walker = document.createTreeWalker(tmp, NodeFilter.SHOW_ELEMENT, null);
+    const toRemove=[];
+    while(walker.nextNode()){
+      const el=walker.currentNode;
+      if(!allowed.has(el.tagName)) toRemove.push(el);
+      Array.from(el.attributes||[]).forEach(attr=>{ const n=attr.name.toLowerCase(); if(n.startsWith('on')) el.removeAttribute(attr.name); });
+      if(el.tagName==='A'){ const href=(el.getAttribute('href')||'').trim(); if(!/^https?:\/\//i.test(href)) el.removeAttribute('href'); el.setAttribute('target','_blank'); el.setAttribute('rel','noopener noreferrer'); }
+    }
+    toRemove.forEach(n=>n.remove());
+    return tmp.innerHTML;
+  }
+  function showModal(title, content) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = sanitizeHTML(content);
+    detailModal.classList.add('active');
+  }
+
+  /**
+   * Generates content using Gemini API (with search grounding).
+   * @param {string} userQuery - The user prompt.
+   * @param {string} systemPrompt - The system instructions.
+   * @param {HTMLElement} btn - The button element to control loading state.
+   * @param {boolean} useSearch - Whether to use Google Search grounding.
+   * @returns {Promise<string>} - The generated HTML content.
+   */
+  async function generateContent(userQuery, systemPrompt, btn, useSearch = true) {
+      if (btn) btn.classList.add('loading');
+      if (!API_KEY) {
+          const html = generateOfflineContent(userQuery, systemPrompt);
+          if (btn) btn.classList.remove('loading');
+          return html;
+      }
+      const payload = {
+          contents: [{
+              role: 'user',
+              parts: [{ text: `${systemPrompt ? systemPrompt + "\n\n" : ""}${userQuery}` }]
+          }],
+          tools: GROUNDING_ENABLED ? [{ "google_search": {} }] : undefined,
+          generationConfig: { temperature: 0.7 }
+      };
+
+      try {
+          for (const m of MODEL_CANDIDATES_TEXT) {
+              try {
+                  const apiUrl = `https://generativelanguage.googleapis.com/${API_VERSION}/models/${m}:generateContent?key=${API_KEY}`;
+                  const response = await fetchWithRetry(apiUrl, {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(payload)
+                  });
+                  const result = await response.json();
+                  const candidate = result.candidates?.[0];
+                  if (candidate && candidate.content?.parts?.[0]?.text) {
+                      const markdownText = candidate.content.parts[0].text;
+                      let htmlContent = markdownText
+                          .replace(/^###\s*(.*)$/gm, '<h3>$1</h3>')
+                          .replace(/^##\s*(.*)$/gm, '<h2>$1</h2>')
+                          .replace(/^#\s*(.*)$/gm, '<h1>$1</h1>')
+                          .replace(/^\*\s*(.*)$/gm, '<li>$1</li>')
+                          .replace(/<br>(<ul>|<li>)/g, '$1')
+                          .replace(/(<\/ul>|<\/li>)<br>/g, '$1')
+                          .replace(/(<\/ul>)/g, '</ul><br>')
+                          .replace(/(<br>)*<ul>/g, '<ul>')
+                          .replace(/<ul>(\s*<li>[\s\S]*?<\/li>\s*)*<\/ul>/g, (match) => {
+                              return `<ul style="list-style-type: disc; padding-left: 20px;">${match.replace(/<br>/g, '').replace(/<ul>/g, '').replace(/<\/ul>/g, '')}</ul>`;
+                          })
+                          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                          .replace(/__(.*?)__/g, '<em>$1</em>')
+                          .replace(/\n/g, '<br>');
+                      let sourcesHtml = '';
+                      const groundingMetadata = candidate.groundingMetadata;
+                      if (groundingMetadata && groundingMetadata.groundingAttributions) {
+                          const sources = groundingMetadata.groundingAttributions
+                              .map(a => ({ uri: a.web?.uri, title: a.web?.title }))
+                              .filter(s => s.uri && s.title);
+                          if (sources.length > 0) {
+                              sourcesHtml = '<div style="font-size: 0.9rem; color: var(--muted); margin-top: 1.5rem; border-top: 1px solid var(--glass); padding-top: 1rem;"><strong>參考來源：</strong>' + sources.map((s, i) => 
+                                  `<a href="${s.uri}" target="_blank" style="color:var(--accent); text-decoration:underline; margin-right: 0.5rem;">[${i + 1}] ${s.title.substring(0, 50)}...</a>`
+                              ).join(' ') + '</div>';
+                          }
+                      }
+                      return htmlContent + sourcesHtml;
+                  }
+              } catch (e) {
+                  continue;
+              }
+          }
+          return offlineFromQuery(userQuery) + '<div style="font-size:0.9rem; color: var(--muted); margin-top:0.75rem;">已切換為離線模板</div>';
+
+      } catch (error) {
+          console.error('Gemini API Call Error:', error);
+          const msg = String(error.message || '');
+          if (msg.includes('INVALID_ARGUMENT') || msg.includes('systemInstruction') || msg.includes('NOT_FOUND') || msg.includes('PERMISSION_DENIED')) {
+              return offlineFromQuery(userQuery) + '<div style="font-size:0.9rem; color: var(--muted); margin-top:0.75rem;">已切換為離線模板</div>';
+          }
+          return offlineFromQuery(userQuery);
+      } finally {
+          if (btn) btn.classList.remove('loading');
+      }
+  }
+
+
+  function generateOfflineContent(userQuery, systemPrompt) {
+    const q = userQuery || '';
+    if (q.includes('四大核心能力')) {
+      return '<h3>四大核心能力</h3><ul><li>零信任架構：永不信任、持續驗證</li><li>實體威脅情報：結合裝置與場域的安全事件</li><li>AI 自動化防禦：行為偵測與動態阻擋</li><li>雲端安全態勢管理：持續盤點與合規檢查</li></ul>';
+    }
+    if (q.includes('核心價值與願景')) {
+      return '<h3>核心價值與願景</h3><ul><li>創新：以新技術提升防護效能</li><li>合作：跨團隊與夥伴共同防禦</li><li>守護：保障使用者與企業資產</li><li>願景：建立零漏洞的數位世界</li></ul>';
+    }
+    if (q.includes('架構圖')) {
+      return '<h3>解決方案架構介紹</h3><ul><li>Zero Trust Core：身份與存取控管</li><li>Cloud Defense：雲端工作負載防護</li><li>EDR：端點偵測與回應</li><li>SOC 平台：集中事件監控與協調</li></ul>';
+    }
+    if (q.includes('威脅') || q.includes('分析')) {
+      return '<h3>威脅分析</h3><h4>定義</h4><p>此威脅為常見資安風險，需針對行為與跡象進行監控。</p><h4>原理</h4><ul><li>利用弱點或社交工程進行入侵</li></ul><h4>影響</h4><ul><li>資料外洩、服務中斷、財務損失</li></ul><h4>防禦建議</h4><ul><li>強化身份驗證與權限最小化</li><li>持續監測與事件回應</li></ul>';
+    }
+    if (q.includes('工具') || q.includes('啟動功能')) {
+      return '<h3>工具功能與使用</h3><ul><li>說明用途：用於觀測與檢測資安風險</li><li>基本步驟：輸入參數、執行、檢視結果</li><li>最佳實務：避免誤報，搭配多來源驗證</li></ul>';
+    }
+    if (q.includes('課程') || q.includes('報告') || q.includes('指南')) {
+      return '<h3>學習內容</h3><ul><li>重點綱要：概念、風險、實務</li><li>案例分享：常見攻擊與防禦</li><li>延伸閱讀：標準與框架</li></ul>';
+    }
+    return '<h3>離線模擬內容</h3><p>目前以本地模板生成，無需 API Key。</p>';
+  }
+
+  function offlineFromQuery(userQuery) {
+    try {
+      const m = userQuery.match(/「(.+?)」/);
+      const title = m ? m[1] : '';
+      const isDeep = /優缺點|詳加介紹|完整的功能詳解/.test(userQuery);
+      const isFeature = /功能設計|運作原理|部署方式|適用場景|限制|介紹功能/.test(userQuery);
+      if (title) return isDeep ? generateOfflineSolutionDeep(title) : (isFeature ? generateOfflineSolutionFeature(title) : generateOfflineSolutionDetail(title));
+    } catch (_) {}
+    return generateOfflineContent(userQuery, '');
+  }
+
+  function generateOfflineSolutionDetail(title) {
+    const t = title.toLowerCase();
+    if (t.includes('ztna') || t.includes('零信任')) {
+      return '<h3>零信任存取 (ZTNA)</h3><ul style="list-style-type:disc; padding-left:20px;"><li>核心功能：持續驗證、細粒度資源存取</li><li>解決痛點：內部橫向移動與憑證濫用</li><li>部署：以閘道或代理方式，整合 IdP 與政策引擎</li><li>效益：縮小攻擊面、提升遠端與混合辦公安全</li><li>適用：遠端員工、合作夥伴、第三方存取場景</li></ul>';
+    }
+    if (t.includes('casb')) {
+      return '<h3>雲端存取安全代理 (CASB)</h3><ul style="list-style-type:disc; padding-left:20px;"><li>核心功能：SaaS 存取監控、DLP、威脅偵測</li><li>解決痛點：未授權雲端使用與敏感資料外洩</li><li>部署：API 與代理模式並行，串接雲服務</li><li>效益：提升雲端可見性與合規性</li><li>適用：大量使用 SaaS 的企業與混合雲環境</li></ul>';
+    }
+    if (t.includes('swg')) {
+      return '<h3>安全網路閘道 (SWG)</h3><ul style="list-style-type:disc; padding-left:20px;"><li>核心功能：URL 過濾、惡意內容阻擋、策略管控</li><li>解決痛點：釣魚與惡意網站導致的用戶端風險</li><li>部署：雲端或本地閘道，代理流量檢查</li><li>效益：員工日常上網安全與合規落地</li><li>適用：全員上網行為需要統一治理的企業</li></ul>';
+    }
+    if (t.includes('fwaas') || t.includes('防火牆')) {
+      return '<h3>防火牆即服務 (FWaaS)</h3><ul style="list-style-type:disc; padding-left:20px;"><li>核心功能：入侵防禦、應用控制、東西向與南北向檢查</li><li>解決痛點：分站點安全一致性與硬體維護成本</li><li>部署：雲端交付，集中策略管理</li><li>效益：快速擴展、多站點一致安全</li><li>適用：分布式與多地點企業網路</li></ul>';
+    }
+    if (t.includes('siem')) {
+      return '<h3>SIEM 安全事件管理</h3><ul style="list-style-type:disc; padding-left:20px;"><li>核心功能：集中日誌、關聯分析、告警管理</li><li>解決痛點：多來源事件分散與可視性不足</li><li>部署：串接各安全產品與基礎設施</li><li>效益：縮短偵測與回應時間</li><li>適用：合規審計與 SOC 營運</li></ul>';
+    }
+    if (t.includes('edr')) {
+      return '<h3>EDR 端點偵測與回應</h3><ul style="list-style-type:disc; padding-left:20px;"><li>核心功能：行為監控、威脅狩獵、端點隔離</li><li>解決痛點：端點零日與橫向移動</li><li>部署：代理安裝與集中管控</li><li>效益：端點攻擊可視性與即時阻斷</li><li>適用：大量工作站與伺服器環境</li></ul>';
+    }
+    if (t.includes('soar')) {
+      return '<h3>SOAR 安全自動化協同</h3><ul style="list-style-type:disc; padding-left:20px;"><li>核心功能：流程自動化、Playbook、協同回應</li><li>解決痛點：事件量大、人力不足</li><li>部署：整合 SIEM 與各防護產品 API</li><li>效益：提高處理效率與一致性</li><li>適用：SOC 與 MSSP 場景</li></ul>';
+    }
+    if (t.includes('dlp')) {
+      return '<h3>DLP 資料外洩防護</h3><ul style="list-style-type:disc; padding-left:20px;"><li>核心功能：敏感資料識別、政策控管、封鎖與稽核</li><li>解決痛點：資料外洩與合規違規</li><li>部署：端點、郵件、閘道、雲端多層覆蓋</li><li>效益：降低外洩風險與合規風險</li><li>適用：金融、醫療、政府等受監管產業</li></ul>';
+    }
+    if (t.includes('pam')) {
+      return '<h3>PAM 特權存取管理</h3><ul style="list-style-type:disc; padding-left:20px;"><li>核心功能：特權帳號保管、審計、臨時授權</li><li>解決痛點：高權限濫用與橫向移動</li><li>部署：金庫與跳板機、會話錄影</li><li>效益：最小權限與可追溯性</li><li>適用：IT 與 OT 高權限環境</li></ul>';
+    }
+    if (t.includes('cspm')) {
+      return '<h3>CSPM 雲端安全態勢管理</h3><ul style="list-style-type:disc; padding-left:20px;"><li>核心功能：資源盤點、設定檢查、合規映射</li><li>解決痛點：雲端誤設置與影子資源</li><li>部署：原生 API 擷取與持續掃描</li><li>效益：持續修正態勢、降低誤設置風險</li><li>適用：多雲與大規模雲環境</li></ul>';
+    }
+    return `<h3>${title}</h3><ul style="list-style-type:disc; padding-left:20px;"><li>核心功能：重點能力與政策治理</li><li>解決痛點：常見威脅與合規風險</li><li>部署：雲端或本地，集中管理</li><li>效益：可視性提升與風險降低</li><li>適用：多樣企業場景</li></ul>`;
+  }
+
+  function generateOfflineSolutionFeature(title) {
+    return `<h3>${title} 功能介紹</h3><ul style="list-style-type:disc; padding-left:20px;"><li>功能設計：核心模組與政策引擎</li><li>運作原理：事件蒐集、行為分析與阻擋</li><li>部署方式：雲端/本地/混合與集中管控</li><li>適用場景：企業網路、雲端工作負載與遠端存取</li><li>限制：需整合現有系統並進行政策調校</li></ul><h3>導入建議</h3><ul style="list-style-type:disc; padding-left:20px;"><li>盤點資產與資料分類，先高風險系統導入</li><li>建立最小權限與例外管理流程</li><li>度量指標（MTTD/MTTR、阻擋率、覆蓋率）定期檢視</li></ul><h3>粗略成本估算</h3><ul style="list-style-type:disc; padding-left:20px;"><li>授權：依使用者/節點/吞吐量計價</li><li>導入：需求盤點、政策設計與測試（人時）</li><li>維運：規則調校、報表與稽核（每月人時）</li></ul>`;
+  }
+  function generateOfflineSolutionDeep(title){
+    const t = title.toLowerCase();
+    function wrap(name, features, arch, pros, cons, kpis, scenes){
+      return `<h3>${name}</h3>
+      <h4>核心功能</h4><ul style="list-style-type:disc; padding-left:20px;">${features.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <h4>架構與部署</h4><ul style="list-style-type:disc; padding-left:20px;">${arch.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <h4>優點</h4><ul style="list-style-type:disc; padding-left:20px;">${pros.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <h4>限制</h4><ul style="list-style-type:disc; padding-left:20px;">${cons.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <h4>監控指標</h4><ul style="list-style-type:disc; padding-left:20px;">${kpis.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <h4>適用場景</h4><ul style="list-style-type:disc; padding-left:20px;">${scenes.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+    }
+    if(t.includes('ztna')||t.includes('零信任')) return wrap('零信任存取 (ZTNA)',[
+      '持續身份驗證與裝置狀態評估','基於政策的資源細粒度授權','應用層代理與隧道保護'
+    ],[
+      'IdP + Policy Engine + ZTNA Gateway/Agent','與 EDR/MDM、SIEM 整合','雲/混合部署、邊緣節點就近存取'
+    ],[
+      '縮小攻擊面、避免內網暴露','取代傳統 VPN、提升用戶體驗','易於零信任落地'
+    ],[
+      '舊系統相容性與封包路由調整成本','政策維護與例外管理複雜'
+    ],[
+      '授權成功率/延遲','未授權嘗試與封鎖數','裝置合規比例'
+    ],[
+      '遠端員工與合作夥伴存取','高敏感系統的細粒度控制'
+    ]);
+    if(t.includes('edr')) return wrap('EDR 端點偵測與回應',[
+      '端點行為監控與威脅狩獵','惡意活動即時封鎖與隔離','取證與回溯'
+    ],[
+      'Agent + Cloud Console + Data Lake','與 SIEM/SOAR、ZTNA 整合'
+    ],[
+      '提升端點可視性與反應速度','支援自動化處置'
+    ],[
+      '誤報調校成本','老舊裝置效能影響'
+    ],[
+      '隔離次數/MTTD/MTTR','高風險事件趨勢'
+    ],[
+      '大量工作站與伺服器環境','開發與營運終端保護'
+    ]);
+    if(t.includes('cspm')) return wrap('CSPM 雲端態勢管理',[
+      '資源盤點與設定基準檢查','合規映射與持續監控','誤設置修正建議'
+    ],[
+      '以 API 連線多雲供應商','規則引擎與報表'
+    ],[
+      '快速提升雲端可見性','降低誤設置風險'
+    ],[
+      '跨雲差異導致規則維護成本','需與變更流程結合'
+    ],[
+      'High/Medium/Low Misconfig 數量','修復時間、覆蓋率'
+    ],[
+      '多雲、大量帳號環境','合規審計需求'
+    ]);
+    if(t.includes('siem')) return wrap('SIEM 安全事件管理',[
+      '集中日誌與關聯分析','告警與報表','與 SOAR 協作'
+    ],[
+      'Collector + Correlation Engine + Storage','與各安全產品/雲原生整合'
+    ],[
+      '縮短偵測時間、建立可追溯性','支援合規審計'
+    ],[
+      '規則與管線維護成本','資料量帶來儲存與費用壓力'
+    ],[
+      'MTTD、告警噪音比','用例命中率'
+    ],[
+      'SOC 營運中心','高合規產業'
+    ]);
+    if(t.includes('waf')) return wrap('WAF 網站應用防火牆',[
+      'OWASP Top 10 攻擊防護','Bot 與速率限制','虛擬補丁'
+    ],[
+      '反向代理或邊緣服務','與 CDN、SIEM 整合'
+    ],[
+      '快速降低外部攻擊風險','不需修改程式即可防護'
+    ],[
+      '誤攔截需持續調校','對業務流量可能造成延遲'
+    ],[
+      '攔截率/誤報率','延遲與可用性'
+    ],[
+      '對外網站與 API 保護','高風險表單與登入頁'
+    ]);
+    if(t.includes('pam')) return wrap('PAM 特權存取管理',[
+      '金庫與密鑰保管','跳板機與會話錄影','臨時授權與審計'
+    ],[
+      'Vault + Proxy + Policy','與 AD/IdP、SIEM 整合'
+    ],[
+      '提升可追溯性與最小權限','降低憑證濫用'
+    ],[
+      '導入流程與人員習慣改變','老系統相容性'
+    ],[
+      '特權使用次數/審計覆蓋率','異常會話告警'
+    ],[
+      '資料中心與雲端維運','第三方維護存取'
+    ]);
+    if(t.includes('dlp')) return wrap('DLP 資料外洩防護',[
+      '敏感資料識別與分類','政策控管與封鎖','端點/郵件/閘道多層覆蓋'
+    ],[
+      'Agent + Gateway + Cloud Console','與 CASB/EDR/SIEM 整合'
+    ],[
+      '降低外洩風險與合規違規','可視性提升'
+    ],[
+      '誤報與維護成本','對使用者體驗可能影響'
+    ],[
+      '事件數量/誤報率','政策命中率'
+    ],[
+      '受監管產業','跨境資料流保護'
+    ]);
+    if(t.includes('casb')) return wrap('CASB 雲端存取安全代理',[
+      'SaaS 行為監控與封鎖','DLP 與合規政策','風險評分'
+    ],[
+      'API/Proxy 模式','與 IdP、SIEM 整合'
+    ],[
+      '提升 SaaS 可見性','快速落地政策'
+    ],[
+      '對應不同 SaaS 的差異','API 配額限制'
+    ],[
+      '高風險動作數','政策覆蓋率'
+    ],[
+      '大量 SaaS 使用的企業'
+    ]);
+    if(t.includes('swg')) return wrap('SWG 安全網路閘道',[
+      'URL/內容過濾','惡意檔案與釣魚阻擋','行為控管'
+    ],[
+      '雲閘道/本地代理','與 DLP、CASB 整合'
+    ],[
+      '員工上網安全與合規','易於集中管控'
+    ],[
+      '對瀏覽體驗可能造成限制','需持續維護分類庫'
+    ],[
+      '阻擋率/誤報率','分類庫更新頻率'
+    ],[
+      '全員上網流量治理'
+    ]);
+    if(t.includes('fwaas')||t.includes('防火牆')) return wrap('FWaaS 防火牆即服務',[
+      'L3-L7 流量過濾','IPS 與應用控制','零信任邊界保護'
+    ],[
+      '雲端交付 + 中央策略','與 SD-WAN/EDR 整合'
+    ],[
+      '多站點一致性','擴展彈性高'
+    ],[
+      '遷移與規則整理成本','依賴供應商網路'
+    ],[
+      '政策命中/阻擋比','站點上線時間'
+    ],[
+      '分布式分公司與雲邊場景'
+    ]);
+    if(t.includes('soar')) return wrap('SOAR 自動化協同',[
+      'Playbook 自動化','跨系統協作','工單與批次處置'
+    ],[
+      '整合 SIEM/EDR/WAF 等 API','事件編排與審批'
+    ],[
+      '降低人力負擔、提升一致性','縮短 MTTR'
+    ],[
+      '整合成本與維護 Playbook','對流程依賴度高'
+    ],[
+      '自動化率','平均處置時間'
+    ],[
+      'SOC 與 MSSP'
+    ]);
+    if(t.includes('xdr')) return wrap('XDR 跨域偵測與回應',[
+      '端點/網路/雲端多源關聯','統一告警與處置','跨域可視性'
+    ],[
+      '資料湖與分析引擎','與 SIEM/SOAR/EDR 整合'
+    ],[
+      '降低噪音、提升命中率','整體態勢視角'
+    ],[
+      '供應商綁定與移轉成本','資料匯入標準差異'
+    ],[
+      '事件關聯成功率','告警降噪比例'
+    ],[
+      '中大型企業的整合防禦'
+    ]);
+    if(t.includes('mdr')) return wrap('MDR 代管偵測與回應',[
+      '24/7 監控','專家分析與主動狩獵','代管處置與通報'
+    ],[
+      '服務交付 + 平台','整合既有工具'
+    ],[
+      '快速落地防禦能力','彈性人力擴充'
+    ],[
+      '外包依賴與資料共享風險','服務條款差異'
+    ],[
+      'MTTD/MTTR','重大事件回報時效'
+    ],[
+      '缺乏 SOC 人力的組織'
+    ]);
+    return wrap(title,[
+      '核心能力與政策治理','與既有系統整合','風險降低與合規提升'
+    ],[
+      '雲/本地/混合彈性部署','集中管理平臺'
+    ],[
+      '快速可視化現況','提高安全基準'
+    ],[
+      '導入與維護成本','需持續政策調校'
+    ],[
+      '事件趨勢與處置效率','政策覆蓋率'
+    ],[
+      '多樣企業場景'
+]);
+  } // 解決方案資料陣列結束
+  function generateSolutionProsCons(title){
+    const t = title.toLowerCase();
+    function pc(pros, cons){
+      return `<h3>優點</h3><ul style="list-style-type:disc; padding-left:20px;">${pros.map(x=>`<li>${x}</li>`).join('')}</ul>
+              <h3>限制</h3><ul style="list-style-type:disc; padding-left:20px;">${cons.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+    }
+    if(t.includes('ztna')||t.includes('零信任')) return pc([
+      '縮小攻擊面、避免內網暴露','取代傳統 VPN、提升用戶體驗','易於零信任落地'
+    ],[
+      '相容性與路由調整成本','政策維護與例外管理複雜'
+    ]);
+    if(t.includes('edr')) return pc(['提升端點可視性與反應速度','支援自動化處置'],['誤報調校成本','老舊裝置效能影響']);
+    if(t.includes('cspm')) return pc(['快速提升雲端可見性','降低誤設置風險'],['跨雲差異導致規則維護成本','需與變更流程結合']);
+    if(t.includes('siem')) return pc(['縮短偵測時間、建立可追溯性','支援合規審計'],['規則與管線維護成本','資料量帶來儲存與費用壓力']);
+    if(t.includes('waf')) return pc(['快速降低外部攻擊風險','不需修改程式即可防護'],['誤攔截需持續調校','可能造成延遲']);
+    if(t.includes('pam')) return pc(['提升可追溯性與最小權限','降低憑證濫用'],['導入流程與人員習慣改變','老系統相容性']);
+    if(t.includes('dlp')) return pc(['降低外洩風險與合規違規','可視性提升'],['誤報與維護成本','可能影響使用者體驗']);
+    if(t.includes('casb')) return pc(['提升 SaaS 可見性','快速落地政策'],['不同 SaaS 差異','API 限制']);
+    if(t.includes('swg')) return pc(['員工上網安全與合規','集中管控容易'],['影響瀏覽體驗','需維護分類庫']);
+    if(t.includes('fwaas')||t.includes('防火牆')) return pc(['多站點一致性','擴展彈性高'],['遷移與規則整理成本','依賴供應商網路']);
+    if(t.includes('soar')) return pc(['降低人力負擔、提升一致性','縮短 MTTR'],['整合成本與 Playbook 維護','流程依賴度高']);
+    if(t.includes('xdr')) return pc(['降低噪音、提升命中率','整體態勢視角'],['供應商綁定與移轉成本','資料匯入標準差異']);
+    if(t.includes('mdr')) return pc(['快速落地防禦能力','彈性人力擴充'],['外包依賴與資料共享風險','服務條款差異']);
+    return pc(['快速可視化現況','提高安全基準'],['導入與維護成本','需持續政策調校']);
+  }
+
+  const metricTraffic = document.getElementById('metric-traffic');
+  const metricBlocked = document.getElementById('metric-blocked');
+  const metricCleanRate = document.getElementById('metric-clean-rate');
+  const metricStatus = document.getElementById('metric-status');
+  const statusLight = document.getElementById('status-light');
+  const threatAlerts = document.getElementById('threat-alerts');
+  const logTableBody = document.getElementById('log-table-body');
+
+  let trafficTrendChartInstance;
+  const trafficDataHistory = [];
+  const maxDataPoints = 30; // 30 seconds of history
+  let blockedUpdateInterval = null;
+  let isPaused = false;
+  let currentUpdateMs = 2000;
+  let attackDistChartInstance;
+  const attackHistory = [];
+  function initAttackDistChart() {
+    const ctx = document.getElementById('attackDistChart')?.getContext('2d');
+    if (!ctx) return;
+    if (attackDistChartInstance) attackDistChartInstance.destroy();
+    attackDistChartInstance = new Chart(ctx, {
+      type: 'doughnut',
+      data: { labels: ['DDoS 攻擊','惡意軟體偵測','SQL 注入嘗試','異常登入','系統維護'], datasets: [{ data: [0,0,0,0,0], backgroundColor: [ getComputedStyle(document.documentElement).getPropertyValue('--danger').trim(), getComputedStyle(document.documentElement).getPropertyValue('--warn').trim(), getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), getComputedStyle(document.documentElement).getPropertyValue('--ok').trim(), getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() ] }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } },
+      plugins: [ChartDataLabels]
+    });
+  }
+  function startDynamicUpdates(ms) {
+    currentUpdateMs = ms || currentUpdateMs;
+    if (originalUpdateInterval) clearInterval(originalUpdateInterval);
+    originalUpdateInterval = setInterval(updateDashboard, currentUpdateMs);
+    if (!blockedUpdateInterval) blockedUpdateInterval = setInterval(updateBlockedMetric, 1000);
+    isPaused = false;
+    const btn = document.getElementById('pause-toggle'); if (btn) btn.textContent = '⏸️ 暫停更新';
+  }
+  function stopDynamicUpdates() {
+    if (originalUpdateInterval) { clearInterval(originalUpdateInterval); originalUpdateInterval = null; }
+    if (blockedUpdateInterval) { clearInterval(blockedUpdateInterval); blockedUpdateInterval = null; }
+    isPaused = true;
+    const btn = document.getElementById('pause-toggle'); if (btn) btn.textContent = '▶️ 繼續更新';
+  }
+  function applyUpdateInterval(ms) { if (isPaused) { currentUpdateMs = ms; return; } startDynamicUpdates(ms); }
+  const pauseBtn = document.getElementById('pause-toggle');
+  pauseBtn?.addEventListener('click', () => { isPaused ? startDynamicUpdates(currentUpdateMs) : stopDynamicUpdates(); });
+  const intervalSel = document.getElementById('update-interval');
+  intervalSel?.addEventListener('change', e => applyUpdateInterval(parseInt(e.target.value)));
+  const logFilterInput = document.getElementById('log-filter-input');
+  const clearLogFilterBtn = document.getElementById('clear-log-filter-btn');
+  const logLimitSelect = document.getElementById('log-limit-select');
+  const LOG_BUFFER_MAX = 200;
+  const logBuffer = [];
+  let LOG_DISPLAY_LIMIT = 20;
+  function renderLogTable(){
+    const q = (logFilterInput?.value || '').trim().toLowerCase();
+    const src = q ? logBuffer.filter(r=>`${r.time} ${r.type} ${r.ip} ${r.status}`.toLowerCase().includes(q)) : logBuffer;
+    const rows = src.slice(-LOG_DISPLAY_LIMIT).reverse();
+    if (logTableBody) logTableBody.innerHTML = rows.map(r=>`<tr><td>${r.time}</td><td>${r.type}</td><td>${r.ip}</td><td style="color:var(${r.color})">${r.status}</td></tr>`).join('');
+  }
+  function applyLogFilter() { renderLogTable(); }
+  logFilterInput?.addEventListener('input', applyLogFilter);
+  clearLogFilterBtn?.addEventListener('click', () => { if (logFilterInput) { logFilterInput.value=''; applyLogFilter(); } });
+  logLimitSelect?.addEventListener('change', (e)=>{ LOG_DISPLAY_LIMIT = parseInt(e.target.value); renderLogTable(); });
+  const apiInput = document.getElementById('api-key-input');
+  const saveApiBtn = document.getElementById('save-api-key-btn');
+  const apiMode = document.getElementById('api-mode-indicator');
+  function refreshApiModeIndicator() { if (apiMode) apiMode.textContent = API_KEY ? '模式：線上' : '模式：離線'; }
+  saveApiBtn?.addEventListener('click', () => { const v = (apiInput?.value || '').trim(); const nosave = document.getElementById('api-nosave')?.checked; if (!nosave) { sessionStorage.setItem('CYBERSHIELD_API_KEY', v); } API_KEY = v; refreshApiModeIndicator(); });
+  refreshApiModeIndicator();
+
+  /** Initialize the small traffic trend chart (Proportional) */
+  function initTrafficTrendChart() {
+    if (trafficTrendChartInstance) trafficTrendChartInstance.destroy();
+
+    const ctx = document.getElementById('trafficTrendChart').getContext('2d');
+    
+    // Initial dummy data
+    for (let i = 0; i < maxDataPoints; i++) {
+        trafficDataHistory.push(Math.floor(Math.random() * 50) + 100);
+    }
+
+    trafficTrendChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: Array.from({ length: maxDataPoints }, (_, i) => `${maxDataPoints - i}s`),
+        datasets: [{
+          label: '流量 (Mbps)',
+          data: trafficDataHistory,
+          backgroundColor: 'rgba(0, 240, 240, 0.2)', // Bright color (Accent)
+          borderColor: '#00f0f0', 
+          borderWidth: 2,
+          pointRadius: 0,
+          tension: 0.4,
+          fill: true,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false, // Disable chart.js animation for smoother real-time feel
+        plugins: {
+          legend: { display: false },
+          title: { display: false }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            display: false, // Keep it proportional, but minimal axis info
+            suggestedMax: 250,
+          },
+          x: {
+            display: false,
+          }
+        }
+      }
+    });
+  }
+
+  /** Updates the dashboard metrics and chart every 2 seconds */
+  function updateDashboard() {
+    // 1. Update Traffic (Traffic)
+    let newTraffic = Math.floor(Math.random() * 500) + 1000;
+    animateCounter(metricTraffic, parseInt(metricTraffic.textContent.replace(/,/g, '')), newTraffic);
+    
+    // 攻擊封鎖改為每秒獨立累加
+
+    // 3. Update Cleaning Rate (Clean Rate)
+    let newCleanRate = (Math.random() * 2 + 98).toFixed(2);
+    metricCleanRate.textContent = `${newCleanRate}%`;
+    metricCleanRate.classList.add('counter-up');
+    setTimeout(() => metricCleanRate.classList.remove('counter-up'), 500);
+
+    // 4. Update Status (Status)
+    const statusRand = Math.random();
+    let statusText, statusClass;
+    if (statusRand < 0.8) {
+        statusText = '🟢 穩定運行';
+        statusClass = 'ok';
+    } else if (statusRand < 0.95) {
+        statusText = '🟡 警示狀態';
+        statusClass = 'warn';
+    } else {
+        statusText = '🔴 嚴重威脅';
+        statusClass = 'danger';
+    }
+    metricStatus.textContent = statusText;
+    metricStatus.style.color = getComputedStyle(document.documentElement).getPropertyValue(`--${statusClass}`).trim();
+    statusLight.className = `status-light ${statusClass}`;
+
+    // 5. Update Threat Alerts
+    let currentAlerts = parseInt(threatAlerts.textContent);
+    let newAlerts = statusClass === 'danger' ? Math.floor(Math.random() * 3) + 5 : (statusClass === 'warn' ? Math.floor(Math.random() * 5) : Math.max(0, currentAlerts - 1));
+    animateCounter(threatAlerts, currentAlerts, newAlerts);
+
+    // 6. Update Traffic Trend Chart
+    if (trafficTrendChartInstance) {
+      // Remove oldest data point
+      trafficDataHistory.shift(); 
+      // Add new data point (based on metric-traffic value)
+      const chartTraffic = Math.max(100, Math.min(250, Math.floor(newTraffic / 8))); // Scale for chart
+      trafficDataHistory.push(chartTraffic); 
+      
+      trafficTrendChartInstance.data.datasets[0].data = trafficDataHistory;
+      trafficTrendChartInstance.data.labels.shift();
+      trafficTrendChartInstance.data.labels.push('0s');
+      trafficTrendChartInstance.update();
+    }
+
+    // 7. Update Log Table (simulate new log entry)
+    const logEvents = [
+        { type: "DDoS 攻擊", status: "已阻擋", color: "--ok" },
+        { type: "惡意軟體偵測", status: "隔離", color: "--danger" },
+        { type: "SQL 注入嘗試", status: "已阻擋", color: "--ok" },
+        { type: "異常登入", status: "警示", color: "--warn" },
+        { type: "系統維護", status: "正常", color: "--ok" }
+    ];
+    const newLog = logEvents[Math.floor(Math.random() * logEvents.length)];
+    const time = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+    const ip = `${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.1`;
+
+    // push into buffer and render
+    logBuffer.push({ time, type: newLog.type, ip, status: newLog.status, color: newLog.color });
+    if (logBuffer.length > LOG_BUFFER_MAX) { logBuffer.splice(0, logBuffer.length - LOG_BUFFER_MAX); }
+    renderLogTable();
+
+    const now = Date.now();
+    attackHistory.push({ ts: now, type: newLog.type });
+    while (attackHistory.length && now - attackHistory[0].ts > 30000) attackHistory.shift();
+    if (attackDistChartInstance) {
+      const labels = attackDistChartInstance.data.labels;
+      const counts = labels.map(l => attackHistory.filter(h => h.type === l).length);
+      attackDistChartInstance.data.datasets[0].data = counts;
+      attackDistChartInstance.update();
+    }
+  }
+
+  function updateBlockedMetric() {
+    let currentBlocked = parseInt(metricBlocked.textContent.replace(/,/g, ''));
+    let newBlocks = Math.floor(Math.random() * 5) + 1;
+    animateCounter(metricBlocked, currentBlocked, currentBlocked + newBlocks);
+  }
+
+  // Export helpers and actions
+  function downloadChartPNG(chart, filename) {
+    try {
+      const dataUrl = chart.toBase64Image();
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+      a.download = filename.replace('.png', `_v${APP_VERSION}_${theme}.png`);
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch (_) {}
+  }
+  function exportDashboardCSV(){
+    const labels = attackDistChartInstance?.data?.labels || [];
+    const counts = attackDistChartInstance?.data?.datasets?.[0]?.data || [];
+    const trend = trafficTrendChartInstance?.data?.datasets?.[0]?.data || [];
+    const avg30 = trend.length ? (trend.reduce((a,b)=>a+b,0)/trend.length).toFixed(2) : '';
+    const avg5 = trend.length ? (trend.slice(-5).reduce((a,b)=>a+b,0)/Math.min(5,trend.length)).toFixed(2) : '';
+    const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    const rows = [];
+    rows.push(['app_version', APP_VERSION]);
+    rows.push(['theme', theme]);
+    rows.push(['accent_color', accent]);
+    rows.push([]);
+    rows.push(['metric','value']);
+    rows.push(['traffic', metricTraffic.textContent.replace(/,/g,'')]);
+    rows.push(['traffic_avg_mbps_30s', avg30]);
+    rows.push(['traffic_ma5_mbps', avg5]);
+    rows.push(['blocked', metricBlocked.textContent.replace(/,/g,'')]);
+    rows.push(['clean_rate', metricCleanRate.textContent]);
+    rows.push(['status', metricStatus.textContent]);
+    rows.push(['threat_alerts', threatAlerts.textContent]);
+    rows.push([]);
+    rows.push(['attack_type','count']);
+    labels.forEach((l,i)=>rows.push([l, counts[i]||0]));
+    const csv = rows.map(r=>r.join(',')).join('\n');
+    const blob = new Blob([csv], {type:'text/csv'});
+    const a = document.createElement('a'); a.href=URL.createObjectURL(blob); const suffix=`v${APP_VERSION}_${theme}`; a.download=`dashboard_report_${suffix}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  }
+  function exportChartsPNG(){ if (trafficTrendChartInstance) downloadChartPNG(trafficTrendChartInstance, 'traffic_trend.png'); if (attackDistChartInstance) downloadChartPNG(attackDistChartInstance, 'attack_distribution.png'); }
+  function exportZipReport(){
+    const labels = attackDistChartInstance?.data?.labels || [];
+    const counts = attackDistChartInstance?.data?.datasets?.[0]?.data || [];
+    const trend = trafficTrendChartInstance?.data?.datasets?.[0]?.data || [];
+    const avg30 = trend.length ? (trend.reduce((a,b)=>a+b,0)/trend.length).toFixed(2) : '';
+    const avg5 = trend.length ? (trend.slice(-5).reduce((a,b)=>a+b,0)/Math.min(5,trend.length)).toFixed(2) : '';
+    const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    const rows = [];
+    rows.push(['app_version', APP_VERSION]); rows.push(['theme', theme]); rows.push(['accent_color', accent]); rows.push([]);
+    rows.push(['metric','value']); rows.push(['traffic', metricTraffic.textContent.replace(/,/g,'')]); rows.push(['traffic_avg_mbps_30s', avg30]); rows.push(['traffic_ma5_mbps', avg5]); rows.push(['blocked', metricBlocked.textContent.replace(/,/g,'')]); rows.push(['clean_rate', metricCleanRate.textContent]); rows.push(['status', metricStatus.textContent]); rows.push(['threat_alerts', threatAlerts.textContent]); rows.push([]);
+    rows.push(['attack_type','count']); labels.forEach((l,i)=>rows.push([l, counts[i]||0]));
+    const csv = rows.map(r=>r.join(',')).join('\n');
+    const zip = new JSZip();
+    const suffix=`v${APP_VERSION}_${theme}`;
+    zip.file(`dashboard_report_${suffix}.csv`, csv);
+    if (trafficTrendChartInstance){ const d1 = trafficTrendChartInstance.toBase64Image().split(',')[1]; zip.file(`traffic_trend_${suffix}.png`, d1, {base64:true}); }
+    if (attackDistChartInstance){ const d2 = attackDistChartInstance.toBase64Image().split(',')[1]; zip.file(`attack_distribution_${suffix}.png`, d2, {base64:true}); }
+    const d=new Date(); const pad=n=>String(n).padStart(2,'0');
+    const off=d.getTimezoneOffset(); const sign=off<=0?'+':'-'; const hh=pad(Math.floor(Math.abs(off)/60)); const mm=pad(Math.abs(off)%60);
+    const tz=`UTC${sign}${hh}:${mm}`;
+    const ts=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}_${tz}`;
+    zip.generateAsync({type:'blob'}).then(blob=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`dashboard_bundle_${ts}_${suffix}.zip`; a.click(); URL.revokeObjectURL(a.href); });
+  }
+  document.getElementById('export-csv-btn')?.addEventListener('click', exportDashboardCSV);
+  document.getElementById('export-png-btn')?.addEventListener('click', exportChartsPNG);
+  document.getElementById('export-zip-btn')?.addEventListener('click', exportZipReport);
+
+  function initializeMetrics(){
+    const trafficInit = Math.floor(Math.random()*500)+1000;
+    metricTraffic.textContent = trafficInit.toLocaleString('en-US');
+    const cleanInit = (Math.random()*2+98).toFixed(2);
+    metricCleanRate.textContent = `${cleanInit}%`;
+    const statusRand = Math.random();
+    let statusText, statusClass;
+    if (statusRand < 0.8) { statusText='🟢 穩定運行'; statusClass='ok'; }
+    else if (statusRand < 0.95) { statusText='🟡 警示狀態'; statusClass='warn'; }
+    else { statusText='🔴 嚴重威脅'; statusClass='danger'; }
+    metricStatus.textContent = statusText;
+    metricStatus.style.color = getComputedStyle(document.documentElement).getPropertyValue(`--${statusClass}`).trim();
+    statusLight.className = `status-light ${statusClass}`;
+    const alertsBase = statusClass==='danger' ? Math.floor(Math.random()*3)+5 : statusClass==='warn' ? Math.floor(Math.random()*5) : Math.floor(Math.random()*2);
+    threatAlerts.textContent = alertsBase.toLocaleString('en-US');
+    const blockedInit = Math.floor(Math.random()*10000)+5000;
+    metricBlocked.textContent = blockedInit.toLocaleString('en-US');
+  }
+
+  /** Smooth counter animation */
+  function animateCounter(element, start, end) {
+    const duration = 500;
+    const startTime = performance.now();
+    
+    function step(timestamp) {
+      const progress = timestamp - startTime;
+      const percentage = Math.min(progress / duration, 1);
+      const value = Math.floor(percentage * (end - start) + start);
+      element.textContent = value.toLocaleString('en-US');
+
+      if (percentage < 1) {
+        requestAnimationFrame(step);
+      } else {
+        element.textContent = end.toLocaleString('en-US');
+        element.classList.add('counter-up');
+        setTimeout(() => element.classList.remove('counter-up'), 300);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  // --- Map Node Interaction ---
+  const nodes = document.querySelectorAll('.map-node');
+  const tooltip = document.getElementById('node-tooltip');
+  function getNodeDetailContent(city, status, ping) {
+    const s = status.replace(/\s/g,'');
+    const risk = s.includes('🔴') ? '高' : (s.includes('🟡') ? '中' : '低');
+    return `<h3>${city} 安全節點</h3>
+    <ul style="list-style-type:disc; padding-left:20px;">
+      <li>狀態：${status}（風險等級：${risk}）</li>
+      <li>延遲：${ping}</li>
+    </ul>
+    <h3>常見威脅</h3>
+    <ul style="list-style-type:disc; padding-left:20px;">
+      <li>DDoS、憑證濫用、釣魚導流</li>
+      <li>弱密碼與憑證外洩造成的未授權存取</li>
+    </ul>
+    <h3>建議防禦</h3>
+    <ul style="list-style-type:disc; padding-left:20px;">
+      <li>採用 ZTNA 與最小權限原則</li>
+      <li>啟用 SWG 與 CASB 監控雲端與 Web 存取</li>
+      <li>在邊界部署 FWaaS 與流量清洗</li>
+    </ul>`;
+  }
+
+  nodes.forEach(node => {
+    const initialStatus = node.getAttribute('data-status');
+    if (initialStatus.includes('警示')) {
+        node.style.animation = 'blink-yellow 1.5s infinite alternate';
+    } else if (initialStatus.includes('攻擊')) {
+        node.style.animation = 'blink-red 1s infinite alternate';
+    }
+
+    node.addEventListener('mouseenter', (e) => {
+      const city = node.getAttribute('data-city');
+      const status = node.getAttribute('data-status');
+      const ping = node.getAttribute('data-ping');
+      tooltip.innerHTML = `<strong>節點：${city}</strong><br>狀態：<span style="color:${status.includes('攻') ? 'var(--danger)' : (status.includes('警') ? 'var(--warn)' : 'var(--ok)')}">${status}</span><br>延遲：${ping}`;
+      tooltip.classList.add('active');
+    });
+    node.addEventListener('mousemove', (e) => {
+      tooltip.style.left = `${e.clientX + 15}px`;
+      tooltip.style.top = `${e.clientY - 15}px`;
+    });
+    node.addEventListener('mouseleave', () => {
+      tooltip.classList.remove('active');
+    });
+    node.addEventListener('click', async () => {
+      const city = node.getAttribute('data-city');
+      const status = node.getAttribute('data-status');
+      const ping = node.getAttribute('data-ping');
+      if (API_KEY) {
+        const q = `請以繁體中文，針對 ${city} 的安全節點，提供一份概況：目前狀態（${status}）、延遲（${ping}）、常見威脅與建議防禦（包含 ZTNA/SWG/CASB/FWaaS 的應用）。`;
+        const sp = "你是資安顧問。請用 h3 與清單整理，精簡且具行動建議。";
+        const html = await generateContent(q, sp, null, false);
+        showModal(`📍 安全節點：${city}`, html);
+      } else {
+        const html = getNodeDetailContent(city, status, ping);
+        showModal(`📍 安全節點：${city}`, html);
+      }
+    });
+  });
+
+  // Map enhancements: labels, legend, zoom, pan, tooltip clamp, language/font controls
+  const mapSvg = document.getElementById('world-map-svg');
+  const mapContainer = document.querySelector('.map-container');
+  const enNames={
+    'node-taipei':'Taipei','node-tokyo':'Tokyo','node-london':'London','node-newyork':'New York','node-mumbai':'Mumbai','node-singapore':'Singapore','node-seoul':'Seoul','node-hongkong':'Hong Kong','node-sydney':'Sydney','node-paris':'Paris','node-berlin':'Berlin','node-sanfrancisco':'San Francisco','node-toronto':'Toronto','node-dubai':'Dubai','node-saopaulo':'São Paulo','node-johannesburg':'Johannesburg'
+  };
+  let labelFontSize=12, lang='zh';
+  function removeLabels(){ Array.from(mapSvg.querySelectorAll('.map-label')).forEach(el=>el.remove()); }
+  function addNodeLabels(){
+    if(!mapSvg) return; removeLabels();
+    nodes.forEach(n=>{
+      const id=n.id; const zh=n.getAttribute('data-city'); const en=enNames[id]||zh;
+      const text = lang==='en'? en : zh;
+      const x=parseFloat(n.getAttribute('cx'))+12;
+      const y=parseFloat(n.getAttribute('cy'))-12;
+      const label=document.createElementNS('http://www.w3.org/2000/svg','text');
+      label.setAttribute('x',x); label.setAttribute('y',y);
+      label.setAttribute('class','map-label'); label.setAttribute('data-node-id', id);
+      label.setAttribute('style',`font-size:${labelFontSize}px`);
+      label.textContent=text; mapSvg.appendChild(label);
+    });
+  }
+  function addLegend(){
+    if(!mapContainer || document.querySelector('.map-legend')) return;
+    const legend=document.createElement('div'); legend.className='map-legend';
+    legend.innerHTML=`<div class="legend-item"><span class="legend-dot" style="background:var(--ok)"></span>正常</div><div class="legend-item"><span class="legend-dot" style="background:var(--warn)"></span>警示</div><div class="legend-item"><span class="legend-dot" style="background:var(--danger)"></span>攻擊</div>`;
+    mapContainer.appendChild(legend);
+  }
+  let zoomLevel=1, minZoom=0.5, maxZoom=3, panX=0, panY=0, panning=false, panEnabled=true, startX=0, startY=0;
+  function applyTransform(){ if(mapSvg){ mapSvg.style.transformOrigin='50% 50%'; mapSvg.style.transform=`translate(${panX}px, ${panY}px) scale(${zoomLevel})`; } }
+  function addControls(){
+    if(!mapContainer || document.querySelector('.map-controls')) return;
+    const ctr=document.createElement('div'); ctr.className='map-controls';
+    ctr.innerHTML=`<button id="map-zoom-in" class="map-btn">＋</button><button id="map-zoom-out" class="map-btn">－</button>
+      <input id="map-zoom" class="map-range" type="range" min="${minZoom}" max="${maxZoom}" step="0.1" value="${zoomLevel}" />
+      <select id="map-lang" class="map-select"><option value="zh">中文標籤</option><option value="en">English Labels</option></select>
+      <select id="map-font" class="map-select"><option value="12">字級：12</option><option value="14">字級：14</option><option value="16">字級：16</option></select>
+      <label style="display:flex;align-items:center;gap:0.25rem;"><input id="map-pan-toggle" type="checkbox" checked />拖曳平移</label>`;
+    mapContainer.appendChild(ctr);
+    document.getElementById('map-zoom-in').addEventListener('click', ()=>{ zoomLevel=Math.min(maxZoom, zoomLevel+0.1); document.getElementById('map-zoom').value=zoomLevel; applyTransform(); });
+    document.getElementById('map-zoom-out').addEventListener('click', ()=>{ zoomLevel=Math.max(minZoom, zoomLevel-0.1); document.getElementById('map-zoom').value=zoomLevel; applyTransform(); });
+    document.getElementById('map-zoom').addEventListener('input', (e)=>{ zoomLevel=parseFloat(e.target.value); applyTransform(); });
+    document.getElementById('map-lang').addEventListener('change',(e)=>{ lang=e.target.value; addNodeLabels(); });
+    document.getElementById('map-font').addEventListener('change',(e)=>{ labelFontSize=parseInt(e.target.value,10); Array.from(mapSvg.querySelectorAll('.map-label')).forEach(el=> el.style.fontSize=labelFontSize+'px'); });
+    document.getElementById('map-pan-toggle').addEventListener('change',(e)=>{ panEnabled=e.target.checked; });
+    applyTransform();
+  }
+  mapContainer.addEventListener('mousedown',(e)=>{ if(!panEnabled) return; if(e.target.closest('.map-controls')) return; panning=true; startX=e.clientX; startY=e.clientY; });
+  window.addEventListener('mouseup',()=>{ panning=false; });
+  window.addEventListener('mousemove',(e)=>{
+    if(panning){ panX += (e.clientX - startX); panY += (e.clientY - startY); startX=e.clientX; startY=e.clientY; applyTransform(); }
+    if(!tooltip || !mapContainer) return; if(!tooltip.classList.contains('active')) return;
+    const rect=mapContainer.getBoundingClientRect(); let x=e.clientX+15, y=e.clientY-15; const tw=tooltip.offsetWidth, th=tooltip.offsetHeight;
+    x=Math.max(rect.left+5, Math.min(x, rect.right - tw - 5)); y=Math.max(rect.top+5, Math.min(y, rect.bottom - th - 5));
+    tooltip.style.left=`${x}px`; tooltip.style.top=`${y}px`;
+  });
+  mapContainer.addEventListener('wheel', (e)=>{ e.preventDefault(); const delta=e.deltaY>0?-0.05:0.05; zoomLevel=Math.max(minZoom, Math.min(maxZoom, zoomLevel+delta)); const rng=document.getElementById('map-zoom'); if(rng) rng.value=zoomLevel; applyTransform(); }, { passive:false });
+  addNodeLabels(); addLegend(); addControls();
+
+  // =================================================================
+  // B. LLM Features (Centralized)
+  // =================================================================
+  
+  // --- B1. Homepage: InfoSec Introduction ---
+  const infosecIntroBtn = document.getElementById('infosec-intro-btn');
+  const infosecIntroOutput = document.getElementById('infosec-intro-output');
+  const coreVisionOutput = document.getElementById('core-vision-output');
+
+  infosecIntroBtn.addEventListener('click', async () => {
+    infosecIntroOutput.style.display = 'block';
+    infosecIntroOutput.innerHTML = '<div class="loader-container">AI 正在生成介紹中...</div>';
+    
+    const introQuery = "請為一個資安門戶網站的首頁，撰寫一段關於資訊安全的重要性與核心價值的專業介紹。內容應包含：1. 資安的重要性。2. 企業的核心價值與願景 (簡述)。3. 資安門戶的目標。請使用清晰、專業的繁體中文。";
+    const systemPrompt = "你是一位資安戰略顧問。請以 Markdown 格式撰寫，使用 h3 標題和列表，保持內容的結構性與專業性。";
+
+    const introHtml = await generateContent(introQuery, systemPrompt, infosecIntroBtn, true);
+    infosecIntroOutput.innerHTML = introHtml;
+
+    generateVision();
+  });
+
+  function generateVision() {
+    const html=`<h3>核心價值</h3><ul style="list-style-type:disc; padding-left:20px;"><li>創新：以新技術提升防護效能與效率</li><li>合作：跨團隊與夥伴協作，形成整體防禦</li><li>守護：以使用者與資料安全為首要使命</li></ul><h3>願景</h3><p>建立零漏洞的數位世界，讓每一次連線都在信任與驗證之下安全進行。</p><h3>可編輯段落</h3><p style="background:var(--glass); padding:0.75rem; border-radius:0.5rem;" contenteditable="true">請在此調整用詞與宣言，以符合營運與品牌語調。</p>`;
+    coreVisionOutput.innerHTML = html;
+  }
+
+
+  // --- B2. Threat Analysis ---
+  const threatInput = document.getElementById('threat-input');
+  const analyzeBtn = document.getElementById('analyze-threat-btn');
+  const threatOutputDiv = document.getElementById('threat-explanation-output');
+  const threatSourcesDiv = document.getElementById('threat-sources');
+
+  analyzeBtn.addEventListener('click', async () => {
+    const term = threatInput.value.trim();
+    if (!term) {
+      threatOutputDiv.innerHTML = '<span style="color:var(--warn);">請輸入一個資安術語以開始分析。</span>';
+      return;
+    }
+    
+    threatOutputDiv.innerHTML = '<div class="loader-container">AI 正在分析與搜尋最新情報，請稍候...</div>';
+    threatSourcesDiv.innerHTML = '';
+    
+    const userQuery = `請以繁體中文，針對「${term}」這個資安威脅或術語，提供一個詳盡的、結構化的解釋。內容應包含：1. 簡短定義。2. 攻擊原理與常見形式。3. 實際影響與危害。4. 企業與個人應對的建議防禦策略。請使用最新的網路資訊作為依據。`;
+    const systemPrompt = "你是一位頂尖的資安分析師。請基於最新的網路資訊，以專業、清晰且易於理解的繁體中文撰寫一份威脅報告。請將輸出格式化為 Markdown，使用標題（如 ## 定義）和列表。";
+
+    const html = await generateContent(userQuery, systemPrompt, analyzeBtn, true);
+    threatOutputDiv.innerHTML = html;
+  });
+
+  // --- B3. Solutions Section ---
+  const solutionArchBtn = document.getElementById('solution-arch-btn');
+  const solutionArchOutput = document.getElementById('solution-arch-output');
+
+  solutionArchBtn.addEventListener('click', async () => {
+    solutionArchOutput.style.display = 'block';
+    solutionArchOutput.innerHTML = '<div class="loader-container">AI 正在生成架構介紹中...</div>';
+
+    const query = "請針對一個現代企業資安解決方案架構圖進行詳盡介紹。請描述其主要組成部分，如：零信任核心、雲端防禦、端點偵測與回應 (EDR)、安全營運中心 (SOC) 平台。解釋它們如何協同合作以提供全方位保護。";
+    const systemPrompt = "你是一位資安架構師。請以 Markdown 格式撰寫，使用 h3 標題和列表，保持內容的結構性與專業性。請勿使用虛擬圖的描述。";
+
+    const html = await generateContent(query, systemPrompt, solutionArchBtn, true);
+    solutionArchOutput.innerHTML = html;
+  });
+
+  // --- B4. Toolbox AI Interaction ---
+  const toolProblemInput = document.getElementById('tool-problem-input');
+  const toolRecommendBtn = document.getElementById('tool-recommend-btn');
+  const toolRecommendOutput = document.getElementById('tool-recommend-output');
+
+  toolRecommendBtn.addEventListener('click', async () => {
+    const problem = toolProblemInput.value.trim();
+    if (!problem) {
+      toolRecommendOutput.innerHTML = '<span style="color:var(--warn);">請描述您遇到的問題。</span>';
+      return;
+    }
+    toolRecommendOutput.innerHTML = '<div class="loader-container">AI 正在分析問題並推薦工具...</div>';
+
+    const query = `使用者遇到的問題是：「${problem}」。請分析這屬於哪一類資安/網路問題，並從以下工具箱中推薦 3 到 5 個最相關的工具，同時解釋為什麼推薦這些工具。工具箱包含：網路監測、封包分析、密碼強度檢查、VPN 服務、漏洞掃描、惡意軟體移除、DDoS 防護服務。`;
+    const systemPrompt = "你是一位資安專家。請以 Markdown 格式簡潔回應，僅提供推薦清單和簡短解釋。";
+
+    const html = await generateContent(query, systemPrompt, toolRecommendBtn, false);
+    toolRecommendOutput.innerHTML = html;
+  });
+
+  const headersUrlInput = document.getElementById('headers-url-input');
+  const headersCheckBtn = document.getElementById('headers-check-btn');
+  const headersOut = document.getElementById('headers-check-output');
+  const RECOMMENDED_HEADERS = ['content-security-policy','strict-transport-security','referrer-policy','permissions-policy','x-content-type-options','x-frame-options'];
+  async function checkHeaders(url){
+    try{
+      const res = await fetch(url, { method:'GET', mode:'cors' });
+      const present = [];
+      RECOMMENDED_HEADERS.forEach(h=>{ if(res.headers.get(h)) present.push(h); });
+      const missing = RECOMMENDED_HEADERS.filter(h=>!present.includes(h));
+      const list = (arr,title)=>`<h3>${title}</h3><ul style="list-style-type:disc; padding-left:20px;">${arr.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+      const teach = `<h3>設定範例</h3><ul style="list-style-type:disc; padding-left:20px;"><li>Nginx：add_header X-Frame-Options "DENY" always;</li><li>Apache：Header set X-Content-Type-Options "nosniff"</li><li>Cloudflare：使用 Transform Rules 設定安全標頭</li></ul>`;
+      headersOut.style.display='block';
+      headersOut.innerHTML = list(present,'已配置') + list(missing,'缺失') + teach + `<p style="color:var(--muted)">若讀取不到標頭，可能因 CORS 限制或目標不允許跨來源。</p>`;
+    }catch(_){ headersOut.style.display='block'; headersOut.innerHTML = `<span style="color:var(--warn)">無法讀取標頭，可能因 CORS 限制或網址不支援跨來源。</span>`; }
+  }
+  headersCheckBtn?.addEventListener('click', ()=>{ const u=(headersUrlInput?.value||'').trim(); if(!u) return; checkHeaders(u); });
+
+  const dmarcDomain=document.getElementById('dmarc-domain-input');
+  const dmarcTxt=document.getElementById('dmarc-txt-input');
+  const spfTxt=document.getElementById('spf-txt-input');
+  const dmarcBtn=document.getElementById('dmarc-check-btn');
+  const dmarcOut=document.getElementById('dmarc-check-output');
+  function parseKV(txt){ const m={}; (String(txt||'').split(';')).forEach(p=>{ const [k,v]=p.split('=').map(s=>s&&s.trim()); if(k) m[k]=v||''; }); return m; }
+  function evalDMARC(t){ const kv=parseKV(t); const ok=(kv.v==='DMARC1'); const pol=kv.p||'none'; const rua=kv.rua||''; const pct=kv.pct||'100'; const sp=kv.sp||pol; const adkim=kv.adkim||'r'; const aspf=kv.aspf||'r'; const tips=[]; if(!ok) tips.push('缺少 v=DMARC1'); if(pol==='none') tips.push('政策為 none，僅監控，建議逐步到 quarantine/reject'); if(!rua) tips.push('未設 rua 報告接收位址'); if(adkim!=='s') tips.push('adkim 未嚴格（r）'); if(aspf!=='s') tips.push('aspf 未嚴格（r）'); return {kv,tips}; }
+  function evalSPF(t){ const has=/(^|\s)v=spf1/.test(t); const all=t.match(/\s(~|\?|\-)all/i)?.[1]||''; const tips=[]; if(!has) tips.push('缺少 v=spf1'); if(!all) tips.push('建議結尾包含 ~all 或 -all'); if(all==='?') tips.push('疑問 all，建議至少 ~all'); return {tips}; }
+  async function tryDnsTXT(name){ try{ const url=`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=TXT`; const r=await fetch(url,{mode:'cors'}); if(!r.ok) throw 0; const j=await r.json(); const txt=(j.Answer||[]).map(a=>a.data.replace(/^"|"$/g,'')).join(' '); return txt; }catch(_){ return ''; } }
+  dmarcBtn?.addEventListener('click', async ()=>{
+    const dom=(dmarcDomain?.value||'').trim(); let dTxt=(dmarcTxt?.value||'').trim(); let sTxt=(spfTxt?.value||'').trim();
+    if(dom){ const autoD=await tryDnsTXT(`_dmarc.${dom}`); const autoS=await tryDnsTXT(dom); if(!dTxt && autoD) dTxt=autoD; if(!sTxt && autoS && /v=spf1/i.test(autoS)) sTxt=autoS; }
+    const d=evalDMARC(dTxt); const s=evalSPF(sTxt);
+    dmarcOut.style.display='block';
+    dmarcOut.innerHTML = `<h3>DMARC</h3><ul style="list-style-type:disc; padding-left:20px;"><li>政策：${(d.kv.p||'none')}</li><li>報告：${(d.kv.rua||'未設定')}</li><li>pct：${d.kv.pct||'100'}</li><li>sp：${d.kv.sp||d.kv.p||'none'}</li><li>adkim：${d.kv.adkim||'r'}</li><li>aspf：${d.kv.aspf||'r'}</li>${d.tips.map(x=>`<li>${x}</li>`).join('')}</ul>`+
+      `<h3>SPF</h3><ul style="list-style-type:disc; padding-left:20px;">${s.tips.length? s.tips.map(x=>`<li>${x}</li>`).join('') : '<li>基本配置良好</li>'}</ul>`+
+      `<p style="color:var(--muted)">說明：純前端示範；若需完整查詢與評估，建議以代理/後端整合 DNS。</p>`;
+  });
+
+  const cveInput = document.getElementById('cve-keyword-input');
+  const cveBtn = document.getElementById('cve-fetch-btn');
+  const cveOut = document.getElementById('cve-output');
+  async function fetchCVE(keyword){
+    const k=(keyword||'').trim();
+    cveOut.style.display='block';
+    if(!API_KEY){
+      cveOut.innerHTML = `<h3>離線摘要（示範）</h3><ul style="list-style-type:disc; padding-left:20px;"><li>近期關鍵弱點示例：CVE-2024-xxxx、CVE-2025-xxxx</li><li>影響範圍：服務中斷、權限提升、資料外洩</li><li>建議：立即盤點版本、套用修補、加強監測</li><li>MITRE 對應：T1059（命令/腳本）、T1190（外部服務弱點）等</li></ul>`;
+      return;
+    }
+    const q = `請以繁體中文，彙整與「${k}」相關的最近 CVE 摘要，包含：編號、嚴重度、影響面與修補建議，並對應到 MITRE ATT&CK 技術（若可）。請用 h3 與清單呈現。`;
+    const sp = "你是資安顧問，請提供清楚且可採取行動的摘要。";
+    const html = await generateContent(q, sp, cveBtn, true);
+    cveOut.innerHTML = html;
+  }
+  cveBtn?.addEventListener('click', ()=> fetchCVE(cveInput?.value||'') );
+
+  const cookieInput=document.getElementById('cookie-input');
+  const cookieBtn=document.getElementById('cookie-check-btn');
+  const cookieOut=document.getElementById('cookie-check-output');
+  function evalCookieAttr(txt){ const raw=String(txt||'').trim(); const parts=raw.split(';').map(s=>s.trim()); const namePair=parts[0]||''; const attrs=parts.slice(1); const has=a=>attrs.some(x=>x.toLowerCase().startsWith(a)); const sameSite=attrs.find(x=>/^samesite=/i.test(x)); const tips=[]; if(!has('secure')) tips.push('缺少 Secure（HTTPS 才會傳送）'); if(!has('httponly')) tips.push('缺少 HttpOnly（降低 XSS 讀取風險）'); if(!sameSite) tips.push('缺少 SameSite（建議 Lax/Strict，降低 CSRF）'); const domain=attrs.find(x=>/^domain=/i.test(x))||'未設定'; const path=attrs.find(x=>/^path=/i.test(x))||'未設定'; return {namePair, domain, path, sameSite: sameSite||'未設定', tips}; }
+  cookieBtn?.addEventListener('click', ()=>{ const v=cookieInput?.value||''; const res=evalCookieAttr(v); cookieOut.style.display='block'; cookieOut.innerHTML=`<h3>分析結果</h3><ul style="list-style-type:disc; padding-left:20px;"><li>名稱與值：${res.namePair||'解析失敗'}</li><li>Domain：${res.domain}</li><li>Path：${res.path}</li><li>SameSite：${res.sameSite}</li>${res.tips.map(x=>`<li>${x}</li>`).join('')}</ul><p style="color:var(--muted)">說明：純前端示範；若要檢查跨站 Cookie，需以代理抓取 Set-Cookie。</p>`; });
+
+  const mixedBtn=document.getElementById('mixed-check-btn');
+  const mixedOut=document.getElementById('mixed-check-output');
+  function scanMixed(){ const isHttps=location.protocol==='https:'; const candidates=[]; [['img','src'],['script','src'],['link','href'],['iframe','src']].forEach(([tag,attr])=>{ document.querySelectorAll(`${tag}[${attr}]`).forEach(el=>{ const u=el.getAttribute(attr)||''; if(isHttps && /^http:/i.test(u)) candidates.push(`${tag} -> ${u}`); }); }); mixedOut.style.display='block'; mixedOut.innerHTML = candidates.length ? `<h3>疑似混合載入</h3><ul style="list-style-type:disc; padding-left:20px;">${candidates.map(x=>`<li>${x}</li>`).join('')}</ul><p style="color:var(--muted)">瀏覽器可能已阻擋此類載入，請改用 HTTPS。</p>` : `<span style="color:var(--ok)">未檢出混合載入</span>`; }
+  mixedBtn?.addEventListener('click', scanMixed);
+
+  const xssInput=document.getElementById('xss-input');
+  const xssBtn=document.getElementById('xss-sanitize-btn');
+  const xssOut=document.getElementById('xss-output');
+  xssBtn?.addEventListener('click', ()=>{ const raw=String(xssInput?.value||''); const sanitized=sanitizeHTML(raw); xssOut.style.display='block'; xssOut.innerHTML = `<h3>輸出（已清洗）</h3><div style="padding:0.5rem; border:1px dashed var(--glass);">${sanitized}</div><p style="color:var(--muted)">說明：移除事件屬性與非白名單標籤，避免 XSS。若需顯示純文字，請使用 textContent。</p>`; });
+
+  const totpSecretInput=document.getElementById('totp-secret-input');
+  const totpBtn=document.getElementById('totp-generate-btn');
+  const totpOut=document.getElementById('totp-output');
+  function base32Decode(str){ const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; const clean=str.replace(/=+$/,'').toUpperCase().replace(/\s+/g,''); let bits=''; for(const ch of clean){ const val=alphabet.indexOf(ch); if(val<0) continue; bits += val.toString(2).padStart(5,'0'); } const bytes=[]; for(let i=0;i+8<=bits.length;i+=8){ bytes.push(parseInt(bits.slice(i,i+8),2)); } return new Uint8Array(bytes); }
+  async function hmacSha1(keyBytes,msgBytes){ const key=await crypto.subtle.importKey('raw', keyBytes, {name:'HMAC', hash:'SHA-1'}, false, ['sign']); const sig=await crypto.subtle.sign('HMAC', key, msgBytes); return new Uint8Array(sig); }
+  async function generateTOTP(secret,digits=6,period=30){ const counter=Math.floor(Date.now()/1000/period); const buf=new ArrayBuffer(8); const dv=new DataView(buf); dv.setUint32(4,counter); const key=base32Decode(secret||''); const h=await hmacSha1(key,new Uint8Array(buf)); const offset=h[h.length-1]&0x0f; const code=((h[offset]&0x7f)<<24)|((h[offset+1]&0xff)<<16)|((h[offset+2]&0xff)<<8)|(h[offset+3]&0xff); const otp=(code%Math.pow(10,digits)).toString().padStart(digits,'0'); const remain=period-(Math.floor(Date.now()/1000)%period); return {otp,remain}; }
+  totpBtn?.addEventListener('click', async ()=>{ try{ const s=(totpSecretInput?.value||'').trim(); const {otp,remain}=await generateTOTP(s); totpOut.style.display='block'; totpOut.innerHTML = `<h3>目前 TOTP</h3><div class="metric-value" style="font-size:2rem;">${otp}</div><p style="color:var(--muted)">重整倒數：約 ${remain}s</p>`; }catch(_){ totpOut.style.display='block'; totpOut.innerHTML = `<span style="color:var(--warn)">無法計算，請確認 Base32 Secret（例如：JBSWY3DPEHPK3PXP）。</span>`; } });
+
+  // =================================================================
+  // C. Data Generation (Solutions, Toolbox, Learning)
+  // =================================================================
+
+  // --- C1. Solutions Data ---
+  const solutions = [];
+  const solutionTitles = [
+    "零信任存取 (ZTNA)", "端點偵測與回應 (EDR)", "雲端安全態勢管理 (CSPM)", "安全資訊與事件管理 (SIEM)", 
+    "威脅情報平台 (TIP)", "DDoS 緩解服務", "Web 應用程式防火牆 (WAF)", "資產清單管理 (SaaS)", 
+    "特權存取管理 (PAM)", "資料遺失防護 (DLP)", "安全程式碼審核", "紅隊演練服務", 
+    "安全郵件閘道", "網路分段微切分", "物聯網安全監控", "勒索軟體恢復服務", "身份即服務 (IDaaS)", 
+    "漏洞管理系統", "釣魚模擬訓練", "容器安全", /* 10 more placeholders */
+  ];
+  for (let i = 0; i < 50; i++) {
+    solutions.push({
+      title: solutionTitles[i % solutionTitles.length] + (i >= solutionTitles.length ? ` (${i + 1})` : ''),
+      desc: `提供對 ${solutionTitles[i % solutionTitles.length]} 的專業級防護與管理。`,
+      key: `sol-${i + 1}`
+    });
+  }
+
+  // --- C2. Toolbox Data ---
+  const toolbox = [];
+  const toolTitles = [
+    "即時流量監測器", "進階封包分析儀", "DNS 紀錄查詢", "IP 定位工具", "端口掃描器", 
+    "Base64 編碼/解碼", "密碼強度檢查器", "惡意軟體線上掃描", "網站安全標頭分析", "SSL 憑證檢查", 
+    "Whois 查詢", "哈希值計算器", "網路速度測試", "VPN 狀態檢查", "網站漏洞掃描 (輕量)", 
+    "編碼轉換器", "JSON 格式化工具", "二進制轉換器", "Log 檔案分析助手", "URL 編碼/解碼", /* 10 more placeholders */
+  ];
+  for (let i = 0; i < 50; i++) {
+    toolbox.push({
+      title: toolTitles[i % toolTitles.length] + (i >= toolTitles.length ? ` (${i + 1})` : ''),
+      desc: `提供 ${toolTitles[i % toolTitles.length]} 的功能。`,
+      key: `tool-${i + 1}`
+    });
+  }
+
+  // --- C3. Learning Data ---
+  const learningItems = [];
+  const learningTitles = [
+    { type: '課程', title: "零信任入門實戰", query: "請生成一份零信任入門課程的第一堂課內容：什麼是零信任？" },
+    { type: '報告', title: "2024 年度威脅報告", query: "請生成一份 2024 年全球資安威脅報告的摘要，包含五大趨勢。" },
+    { type: '指南', title: "如何撰寫密碼政策", query: "請生成一份企業密碼政策撰寫指南的重點摘要。" },
+    { type: '課程', title: "雲端安全基礎", query: "請生成一份雲端安全基礎課程的第二堂課內容：雲端共享責任模型。" },
+    { type: '報告', title: "AI 攻擊與防禦", query: "請生成一份關於 AI 在資安攻擊與防禦中的應用的簡短報告。" },
+    { type: '指南', title: "員工釣魚防範手冊", query: "請生成一份員工釣魚防範手冊的五個重點步驟。" },
+    { type: '課程', title: "網路安全進階", query: "請生成一份網路安全進階課程的第一章：網路微切分技術。" },
+    { type: '報告', title: "物聯網安全挑戰", query: "請生成一份物聯網設備安全的挑戰與解決方案的簡短報告。" },
+    /* Fill remaining with placeholders */
+  ];
+
+  for (let i = 0; i < 50; i++) {
+    const item = learningTitles[i % learningTitles.length];
+    learningItems.push({
+      type: item.type,
+      title: item.title + (i >= learningTitles.length ? ` (${i + 1})` : ''),
+      query: item.query,
+      key: `learn-${i + 1}`
+    });
+  }
+
+
+  // =================================================================
+  // D. Rendering Functions
+  // =================================================================
+
+  /** Renders horizontal scrolling lists */
+  function renderScrollers() {
+    // Solutions List
+    const solutionsHtml = solutions.map(item => `
+        <div class="scroller-item" data-key="${item.key}" data-title="${item.title}">
+            <div class="scroller-title">💡 ${item.title}</div>
+            <p style="font-size:0.9rem; color:var(--muted); min-height: 45px;">${item.desc}</p>
+            <button class="btn btn-primary solution-feature-btn" data-key="${item.key}" style="width: 100%; margin-top: 0.75rem;">
+                <div class="loader"></div>
+                <span>功能介紹</span>
+            </button>
+            <button class="btn btn-secondary solution-proscons-btn" data-key="${item.key}" style="width: 100%; margin-top: 0.5rem;">
+                <div class="loader"></div>
+                <span>優缺點</span>
+            </button>
+        </div>
+    `).join('');
+    document.getElementById('solutions-list').innerHTML = solutionsHtml;
+
+    // Toolbox List
+    const toolboxHtml = toolbox.map(item => `
+        <div class="scroller-item" data-key="${item.key}" data-title="${item.title}">
+            <div class="scroller-title">⚙️ ${item.title}</div>
+            <p style="font-size:0.9rem; color:var(--muted); min-height: 45px;">${item.desc}</p>
+            <button class="btn btn-secondary tool-function-btn" data-key="${item.key}" style="width: 100%; margin-top: 1rem;">
+                <div class="loader"></div>
+                <span>啟動功能 (AI 介紹)</span>
+            </button>
+        </div>
+    `).join('');
+    const specialToolboxHtml = `
+        <div class="scroller-item">
+            <div class="scroller-title">🔥 封包掉落測試工具</div>
+            <p style="font-size:0.9rem; color:var(--muted); min-height: 45px;">模擬網路封包遺失，觀察系統清洗率變化。</p>
+            <button id="toolboxPacketLossBtn" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;">
+                <div class="loader"></div>
+                <span>啟動 10 秒模擬</span>
+            </button>
+            <p id="toolboxPacketLossOutput" style="color:var(--danger); font-weight: 600; margin-top: 1rem;"></p>
+        </div>`;
+    document.getElementById('toolbox-list').innerHTML = specialToolboxHtml + toolboxHtml;
+
+    // Learning List
+    const learningHtml = learningItems.map(item => `
+        <div class="scroller-item" data-key="${item.key}" data-title="${item.title}" data-type="${item.type}">
+            <div class="scroller-title">${item.type === '課程' ? '💻' : (item.type === '報告' ? '📄' : '🧭')} ${item.title}</div>
+            <p style="font-size:0.9rem; color:var(--muted); min-height: 45px;">點擊生成 ${item.type} 內容，進行學習。</p>
+            <button class="btn btn-primary learning-content-btn" data-key="${item.key}" style="width: 100%; margin-top: 1rem;">
+                <div class="loader"></div>
+                <span>進入閱讀 (AI 生成)</span>
+            </button>
+        </div>
+    `).join('');
+    document.getElementById('learning-list').innerHTML = learningHtml;
+
+
+    // --- Attach Event Listeners to Dynamically Created Buttons ---
+    
+    document.querySelectorAll('.solution-feature-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const itemKey = e.currentTarget.getAttribute('data-key');
+            const item = solutions.find(s => s.key === itemKey);
+            const html = generateOfflineSolutionFeature(item.title);
+            showModal(`📦 功能介紹：${item.title}`, html);
+        });
+    });
+    document.querySelectorAll('.solution-proscons-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const itemKey = e.currentTarget.getAttribute('data-key');
+            const item = solutions.find(s => s.key === itemKey);
+            const html = generateSolutionProsCons(item.title);
+            showModal(`📦 優缺點：${item.title}`, html);
+        });
+    });
+
+    // Toolbox Function Button
+    document.querySelectorAll('.tool-function-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+            const itemKey = e.currentTarget.getAttribute('data-key');
+            const item = toolbox.find(t => t.key === itemKey);
+
+            const query = `請詳細介紹資訊工具「${item.title}」的功能、使用方法及資安上的應用。`;
+            const systemPrompt = "你是一位資安工程師。請以 Markdown 格式撰寫，保持內容簡潔實用。";
+
+            const html = await generateContent(query, systemPrompt, e.currentTarget, false);
+            showModal(`🛠️ 工具功能：${item.title}`, html);
+        });
+    });
+
+    const toolboxPacketLossBtn = document.getElementById('toolboxPacketLossBtn');
+    const toolboxPacketLossOutput = document.getElementById('toolboxPacketLossOutput');
+    if (toolboxPacketLossBtn && toolboxPacketLossOutput) {
+        toolboxPacketLossBtn.addEventListener('click', () => startPacketLossSimulation(toolboxPacketLossOutput, toolboxPacketLossBtn));
+    }
+
+    // Learning Content Button
+    document.querySelectorAll('.learning-content-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+            const itemKey = e.currentTarget.getAttribute('data-key');
+            const item = learningItems.find(l => l.key === itemKey);
+            
+            let titlePrefix = item.type === '課程' ? '💻' : (item.type === '報告' ? '📄' : '🧭');
+
+            const query = item.query; // Use the pre-defined specific query
+            const systemPrompt = `你是一位資安講師。請以 Markdown 格式撰寫，作為一份 ${item.type} 的學習內容，保持內容的教育性與深度。`;
+
+            const html = await generateContent(query, systemPrompt, e.currentTarget, true);
+            showModal(`${titlePrefix} ${item.type}：${item.title}`, html);
+        });
+    });
+  }
+
+  // 自動產生：招募職缺與最新新聞
+  const recruitmentBtn = document.getElementById('recruitment-list-btn');
+  let JOBS=[];
+  const JOB_FALLBACK=[
+    {title:'資安架構師',location:'台北',type:'全職',level:'資深',tags:['Architecture'],postedAt:'2025-11-01'},
+    {title:'滲透測試專家',location:'台中',type:'合約',level:'中階',tags:['Pentest'],postedAt:'2025-11-05'},
+    {title:'威脅情報分析師',location:'台北',type:'全職',level:'中階',tags:['Threat Intel'],postedAt:'2025-11-10'},
+    {title:'SOC 分析師',location:'高雄',type:'全職',level:'初階',tags:['SOC'],postedAt:'2025-11-12'},
+    {title:'雲端安全工程師',location:'新竹',type:'全職',level:'中階',tags:['Cloud'],postedAt:'2025-11-14'}
+  ];
+  async function loadJobs(){
+    try{ const r=await fetch('jobs.json',{cache:'no-store'}); if(!r.ok) throw 0; const arr=await r.json(); if(Array.isArray(arr)&&arr.length){ JOBS=arr; return; } }catch(_){ JOBS=JOB_FALLBACK; }
+  }
+  let jobPage=1, jobPageSize=5;
+  function recruitmentModalHTML(){
+    return `<h3>目前職缺</h3>
+    <div style="display:grid;gap:0.5rem;grid-template-columns:1fr 1fr 1fr;">
+      <select id="job-filter-location" class="form-input"><option value="">地點：全部</option><option>台北</option><option>台中</option><option>高雄</option><option>新竹</option></select>
+      <select id="job-filter-type" class="form-input"><option value="">職類：全部</option><option>全職</option><option>合約</option></select>
+      <select id="job-filter-level" class="form-input"><option value="">資歷：全部</option><option>初階</option><option>中階</option><option>資深</option></select>
+    </div>
+    <div style="display:flex;gap:0.5rem; margin-top:0.5rem;">
+      <input id="job-search" class="form-input" placeholder="關鍵字（職稱/標籤/地點）" style="flex:1;">
+      <select id="job-sort" class="form-input"><option value="postedAt:desc">排序：最新</option><option value="title:asc">排序：職稱</option><option value="location:asc">排序：地點</option></select>
+    </div>
+    <ul id="job-list" style="list-style-type:disc; padding-left:20px; margin-top:0.75rem;"></ul>
+    <div style="display:flex;justify-content:space-between;align-items:center; margin-top:0.5rem;">
+      <button id="job-prev" class="btn btn-secondary">上一頁</button>
+      <span id="job-page-info" style="color:var(--muted)"></span>
+      <button id="job-next" class="btn btn-secondary">下一頁</button>
+    </div>`;
+  }
+  function updateRecruitmentList(){
+    const loc=(document.getElementById('job-filter-location')?.value)||'';
+    const typ=(document.getElementById('job-filter-type')?.value)||'';
+    const lvl=(document.getElementById('job-filter-level')?.value)||'';
+    const q=(document.getElementById('job-search')?.value||'').trim().toLowerCase();
+    const sort=(document.getElementById('job-sort')?.value||'postedAt:desc').split(':');
+    let rows=JOBS.filter(j=>(!loc||j.location===loc)&&(!typ||j.type===typ)&&(!lvl||j.level===lvl));
+    if(q){ rows=rows.filter(j=>[j.title,j.location,(j.tags||[]).join(' ')].join(' ').toLowerCase().includes(q)); }
+    rows=rows.sort((a,b)=>{ const k=sort[0]; const d=sort[1]==='desc'?-1:1; return String(a[k]||'').localeCompare(String(b[k]||'')) * d; });
+    const total=rows.length; const pages=Math.max(1, Math.ceil(total/jobPageSize)); jobPage=Math.min(jobPage,pages);
+    const start=(jobPage-1)*jobPageSize; const pageRows=rows.slice(start,start+jobPageSize);
+    const listEl=document.getElementById('job-list');
+    listEl.innerHTML = pageRows.length? pageRows.map(j=>`<li>${j.title}｜${j.location}｜${j.type}｜${j.level}｜${(j.tags||[]).join(', ')}｜${j.postedAt||''}</li>`).join('') : '<li>目前無符合條件職缺</li>';
+    const info=document.getElementById('job-page-info'); if(info) info.textContent=`第 ${jobPage} / ${pages} 頁，共 ${total} 筆`;
+    const prev=document.getElementById('job-prev'), next=document.getElementById('job-next'); if(prev) prev.disabled=jobPage<=1; if(next) next.disabled=jobPage>=pages;
+  }
+  if(recruitmentBtn){
+    recruitmentBtn.addEventListener('click', async ()=>{
+      showModal('🚀 招募職缺', recruitmentModalHTML());
+      await loadJobs(); jobPage=1; updateRecruitmentList();
+      ['job-filter-location','job-filter-type','job-filter-level','job-sort'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('change', ()=>{ jobPage=1; updateRecruitmentList(); }); });
+      const s=document.getElementById('job-search'); if(s) s.addEventListener('input', ()=>{ jobPage=1; updateRecruitmentList(); });
+      const prev=document.getElementById('job-prev'); const next=document.getElementById('job-next');
+      if(prev) prev.addEventListener('click', ()=>{ if(jobPage>1){ jobPage--; updateRecruitmentList(); } });
+      if(next) next.addEventListener('click', ()=>{ jobPage++; updateRecruitmentList(); });
+    });
+  }
+  const readNewsBtn = document.getElementById('read-news-btn');
+  async function loadCyberNews(){
+    let feeds=['https://feeds.feedburner.com/TheHackersNews','https://krebsonsecurity.com/feed/'];
+    try{ const r=await fetch('rss.json',{cache:'no-store'}); if(r.ok){ const arr=await r.json(); if(Array.isArray(arr)&&arr.length) feeds=arr; } }catch(_){}
+    let items=[];
+    for(const f of feeds){
+      try{ const url=`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(f)}`; const res=await fetchWithRetry(url,{method:'GET'}); const data=await res.json(); const slice=(data.items||[]).slice(0,5).map(i=>({t:i.title,d:i.pubDate})); items=items.concat(slice); }catch(_){ continue }
+    }
+    if(items.length===0){ showModal('📰 最新資安新聞', generateRecentCyberNews()); return; }
+    const html=`<h3>近期資安事件</h3><ul style="list-style-type:disc; padding-left:20px;">${items.slice(0,10).map(i=>`<li>${i.t}（${(i.d||'').split(' ')[0]}）</li>`).join('')}</ul>`;
+    showModal('📰 最新資安新聞', html);
+  }
+  function generateRecentCyberNews(){
+    const items=[
+      '大型供應鏈遭惡意套件污染，影響多家企業部署','雲端設定誤設置導致資料庫曝露，數百萬筆資料外洩',
+      '全球性釣魚活動利用生成式內容提升欺騙成功率','勒索軟體家族變種透過 RDP 暴力破解入侵中小企業',
+      '新型瀏覽器 0-day 被野外利用，建議立即更新與啟用隔離機制'
+    ];
+    return `<h3>近期資安事件</h3><ul style="list-style-type:disc; padding-left:20px;">${items.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+  }
+  if(readNewsBtn){ readNewsBtn.addEventListener('click', ()=> loadCyberNews()); }
+
+  // =================================================================
+  // E. Packet Loss Simulator
+  // =================================================================
+  const packetLossBtn = document.getElementById('packet-loss-btn');
+  const packetLossOutput = document.getElementById('packet-loss-output');
+  let simulationInterval = null;
+  let originalUpdateInterval = null;
+
+  function startPacketLossSimulation(outputEl, btnEl) {
+    if (simulationInterval) return;
+    outputEl.textContent = '🔥 模擬器已啟動：模擬隨機封包遺失中...';
+    if (btnEl) btnEl.disabled = true;
+    if (originalUpdateInterval) clearInterval(originalUpdateInterval);
+    let lossCount = 0;
+    const simStart = performance.now();
+    simulationInterval = setInterval(() => {
+      const elapsed = (performance.now() - simStart) / 1000;
+      if (elapsed > 10) {
+        clearInterval(simulationInterval);
+        simulationInterval = null;
+        if (btnEl) btnEl.disabled = false;
+        outputEl.textContent = `✅ 模擬結束。總共遺失 ${lossCount} 個模擬封包。`;
+        startDynamicUpdates(currentUpdateMs);
+        return;
+      }
+      let newCleanRate = (Math.random() * 1 + 97).toFixed(2);
+      metricCleanRate.textContent = `${newCleanRate}%`;
+      metricCleanRate.style.color = getComputedStyle(document.documentElement).getPropertyValue('--danger').trim();
+      if (Math.random() < 0.5) { lossCount++; }
+    }, 500);
+  }
+
+  packetLossBtn.addEventListener('click', () => startPacketLossSimulation(packetLossOutput, packetLossBtn));
+
+
+  // =================================================================
+  // G. Security Demos (Password & Phishing)
+  // =================================================================
+  const pwdInput = document.getElementById('password-demo-input');
+  const pwdStrengthOut = document.getElementById('password-strength-output');
+  const pwdHashBtn = document.getElementById('password-hash-btn');
+  const pwdHashOut = document.getElementById('password-hash-output');
+  function getStrengthLabel(p){ if(!p) return '弱'; const s=(/[a-z]/.test(p)?1:0)+( /[A-Z]/.test(p)?1:0)+( /\d/.test(p)?1:0)+( /[^a-zA-Z0-9]/.test(p)?1:0)+(p.length>=12?1:0); return s>=4?'強':(s>=3?'中':'弱'); }
+  function updateStrength(){ const v=pwdInput?.value||''; const lbl=getStrengthLabel(v); if(pwdStrengthOut) pwdStrengthOut.textContent=`強度：${lbl}（長度：${v.length}）`; }
+  async function sha256Hex(s){ const buf=new TextEncoder().encode(String(s||'')); const d=await crypto.subtle.digest('SHA-256',buf); return Array.from(new Uint8Array(d)).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+  pwdInput?.addEventListener('input', updateStrength);
+  pwdHashBtn?.addEventListener('click', async ()=>{ const v=pwdInput?.value||''; const hex=await sha256Hex(v); if(pwdHashOut){ pwdHashOut.style.display='block'; pwdHashOut.textContent=`SHA-256：${hex}`; } });
+
+  const phishInput=document.getElementById('phish-text-input');
+  const phishBtn=document.getElementById('phish-check-btn');
+  const phishOut=document.getElementById('phish-result-output');
+  function analyzePhish(t){
+    const s=String(t||''); const low=s.toLowerCase(); const flags=[];
+    if(/(urgent|immediately|verify|suspend|account|limited|alert)/.test(low)) flags.push('緊急語氣/恐嚇字眼');
+    const urls = (s.match(/https?:\/\/[^\s)]+/gi)||[]);
+    if(urls.length) flags.push('包含連結');
+    const brandDomains = { 'google.com':['google','gmail'], 'microsoft.com':['microsoft','office','outlook'], 'apple.com':['apple','icloud'], 'facebook.com':['facebook','meta'], 'paypal.com':['paypal'] };
+    function domainHost(u){ try{ return new URL(u).hostname; }catch(_){ return ''; } }
+    function isAscii(str){ return /^[\x00-\x7F]+$/.test(str); }
+    urls.forEach(u=>{
+      const host=domainHost(u);
+      if(!isAscii(host)) flags.push('疑似同形字網域');
+      for(const legit in brandDomains){
+        const kws=brandDomains[legit];
+        if(kws.some(k=>low.includes(k)) && !host.endsWith(legit)) flags.push(`品牌冒用：提及 ${kws[0]} 但網域非 ${legit}`);
+      }
+    });
+    if(/\.(html|exe|zip|scr|rar|apk)/i.test(s)) flags.push('可疑附件');
+    if(/login|password|otp|mfa|verify your identity/i.test(s)) flags.push('索取憑證');
+    const score=Math.min(100, 20 + flags.length*15);
+    return {score,flags};
+  }
+  phishBtn?.addEventListener('click', ()=>{ const {score,flags}=analyzePhish(phishInput?.value||''); if(phishOut){ phishOut.style.display='block'; phishOut.innerHTML = `<h3>分析結果</h3><ul style="list-style-type:disc; padding-left:20px;"><li>風險分數：${score}/100</li>${flags.map(f=>`<li>${f}</li>`).join('')}</ul>`; } });
+
+  // =================================================================
+  // F. Quiz Logic and TTS (From previous version, adapted)
+  // =================================================================
+
+  const quizPieChartCtx = document.getElementById('quizPieChart').getContext('2d');
+  let quizPieChartInstance;
+
+  // 100 題題庫；每次測驗隨機抽 50 題
+  const TOPIC_DEFS_STR = '釣魚:偽造訊息騙取憑證|勒索軟體:加密資料索取贖金|惡意軟體:為破壞或竊取而設計|木馬程式:偽裝合法軟體載入惡意|殭屍網路:受控大量裝置協同行動|零日漏洞:尚未修補的未知弱點|社交工程:利用人性操弄取得存取|SQL注入:以輸入操控資料庫查詢|XSS:在網頁注入惡意腳本|CSRF:偽造用戶請求跨站操作|DoS:使服務無法回應請求|DDoS:多源流量癱瘓服務|MITM:竊聽或篡改中間傳輸|DNS詭計:偽造解析導向惡意站|ARP偽造:欺騙局域網位址對應|暴力破解:大量嘗試密碼登入|弱密碼:易猜測或過短的密碼|密碼重複使用:多站點使用同密碼|雙因素驗證:兩種證據核身|多因素驗證:兩種以上證據核身|RBAC:依角色授權存取|IAM:集中身份與存取管理|PAM:管控特權帳號與會話|最小權限:僅給必要存取|零信任:永不信任持續驗證|ZTNA:零信任網路存取|CASB:雲端存取安全代理|SWG:安全網路閘道|WAF:防護網站應用攻擊|IDS:偵測入侵行為|IPS:偵測並阻擋入侵|SIEM:集中日誌與關聯分析|SOAR:流程自動化與協同回應|EDR:端點威脅偵測與回應|XDR:跨域偵測與回應|MDR:代管偵測與回應服務|DLP:資料外洩防護|資料加密:以算法保護資料機密|TLS:傳輸層加密協議|HTTPS:HTTP加上TLS加密|憑證釘選:限制可接受憑證|HSTS:強制HTTPS傳輸|憑證洩漏:私鑰或憑證外洩|API安全:保護介面與授權|RateLimit:限制請求速率|請求驗證:驗證來源與完整性|JWT:自含式權杖格式|OAuth2:授權框架|OIDC:基於OAuth的身份層|SSO:單一登入多系統|Session固定:攻擊綁定會話ID|Clickjacking:遮蓋誘導錯誤點擊|路徑穿越:越權讀寫檔案路徑|目錄遍歷:列出不應公開的檔案|檔案上傳漏洞:上傳可執行惡意檔|反序列化漏洞:利用物件還原執行|RCE:遠端任意程式執行|SSRF:伺服器端請求偽造|模板注入:在模板語法執行攻擊|物聯網安全:保護連網裝置|OT安全:工控與營運技術防護|雲端共享責任:雲端安全責任分工|CSPM:雲端態勢管理|CWPP:雲工作負載防護|KMS:金鑰管理服務|密鑰管理:生成儲存輪替密鑰|靜態資料加密:存放時加密|傳輸資料加密:傳輸時加密|安全代碼審查:檢視程式安全缺陷|SAST:靜態程式分析|DAST:動態應用測試|IAST:互動式測試|供應鏈攻擊:透過依賴套件入侵|第三方套件風險:外部依賴造成弱點|漏洞管理:盤點與修補弱點|CVE:公開漏洞編號|CVSS:漏洞嚴重度量表|補丁管理:佈署更新修補|安全日誌:紀錄事件與行為|稽核追蹤:保留可追溯證據|事件回應:偵測控制根除復原|取證分析:蒐證與還原事實|威脅狩獵:主動尋找隱匿威脅|紅隊演練:模擬攻擊測試|藍隊防禦:監控與防禦作業|沙箱:隔離執行觀察行為|白名單執行:只允許信任程式|黑名單阻擋:封鎖已知惡意|隱寫術偵測:檢出隱藏資料|可疑行為偵測:分析異常活動|端口掃描:探測開放服務|網路分段:隔離與控管流量|微切分:細粒度網路隔離|NAT:網路位址轉換|防火牆:封鎖或允許連線規則|代理伺服器:中介轉發請求|VPN:加密通道遠端連線|SplitTunneling:部分流量走本地|DNSSEC:DNS資訊驗證|SPF/DKIM/DMARC:郵件信任驗證|郵件安全:防釣魚與惡意附件|Web安全標頭:瀏覽器安全策略|CSP:限制外部資源載入|Referrer-Policy:控制來源資訊傳送|Feature-Policy:限制瀏覽器功能|Content-Security-Policy:同CSP';
+  const TOPIC_DEFS = TOPIC_DEFS_STR.split('|').map(s=>{const [t,d]=s.split(':');return {t,d};});
+  function shuffle(a){return a.map(v=>({v, r:Math.random()})).sort((x,y)=>x.r-y.r).map(x=>x.v);}  
+  function getCategory(term){
+    const T=term.toUpperCase();
+    const has=(...ks)=>ks.some(k=>T.includes(k.toUpperCase()));
+    if(has('SQL','XSS','CSRF','WAF','SAST','DAST','IAST','CLICKJACK','WEB','CSP','HEADER')) return 'web';
+    if(has('DDOS','DOS','MITM','DNS','ARP','PORT','分段','微切分','NAT','FIREWALL','代理','BOTNET')) return 'network';
+    if(has('CSPM','CWPP','雲','KMS','共享責任','工作負載')) return 'cloud';
+    if(has('RBAC','IAM','PAM','最小權限','OAUTH','OIDC','SSO','JWT','SESSION')) return 'identity';
+    if(has('EDR','XDR','MDR','勒索','惡意軟體','沙箱','白名單','黑名單','端點')) return 'endpoint';
+    return 'other';
+  }
+  const FALLBACK_WRONG=['提升網站排名','影像壓縮演算法','旅遊行程規劃','園藝栽培方法','汽車維修流程'];
+  function buildQuestions(pairs){
+    const byCat={};
+    pairs.forEach(p=>{(byCat[p.cat]??=[]).push(p)});
+    return pairs.map(p=>{
+      const pool=(byCat[p.cat]||[]).map(x=>x.d).filter(x=>x!==p.d);
+      const wrongs=shuffle(pool).slice(0,3);
+      while(wrongs.length<3) wrongs.push(FALLBACK_WRONG[wrongs.length]);
+      const options=shuffle([p.d,...wrongs]);
+      return { question:`何謂「${p.t}」？`, options, answer:p.d, category:p.cat };
+    });
+  }
+  function buildBank(){
+    const pairs = TOPIC_DEFS.map(({t,d})=>({t,d,cat:getCategory(t)}));
+    return buildQuestions(pairs);
+  }
+  let quizData = buildBank();
+  function detectCategoryFromText(s){ return getCategory(String(s||'')); }
+  function normalizeImported(arr){
+    if(!Array.isArray(arr)) return [];
+    const direct = arr.filter(it => it.question && Array.isArray(it.options) && it.answer).map(it => ({
+      question: it.question,
+      options: it.options,
+      answer: it.answer,
+      category: it.category || detectCategoryFromText(it.question)
+    }));
+    if(direct.length>0) return direct;
+    const pairs = arr.map(it=>({t:it.term||it.t,d:it.definition||it.d,cat:(it.category||getCategory(it.term||it.t))})).filter(x=>x.t && x.d);
+    return buildQuestions(pairs);
+  }
+  async function loadQuestionBank(){
+    const sources=['Untitled-1.json','questions.json'];
+    for(const src of sources){
+      try{
+        const res=await fetch(src,{cache:'no-store'});
+        if(!res.ok) continue;
+        const arr=await res.json();
+        const normalized = normalizeImported(arr);
+        if(Array.isArray(normalized) && normalized.length>=20){
+          quizData = normalized;
+          return;
+        }
+      }catch(_){ continue; }
+    }
+  }
+
+  let currentQuestionIndex = -1;
+  let score = 0;
+  let incorrectCount = 0;
+  let activeQuiz = [];
+  const TOTAL_POINTS = 100;
+  let pointsPerQuestion = 2;
+  const questionText = document.getElementById('question-text');
+  const optionsDiv = document.getElementById('options-container');
+  const resultDiv = document.getElementById('result-message');
+  const scoreDiv = document.getElementById('score-display');
+  const nextBtn = document.getElementById('next-btn');
+  const restartBtn = document.getElementById('restart-btn');
+  const readQuestionBtn = document.getElementById('read-question-btn');
+  const audio = new Audio(); // Global Audio object for playback
+
+
+  function initQuiz() {
+    const categories = ['web','network','cloud','identity','endpoint'];
+    const perCat = 10;
+    const selected = [];
+    const taken = new Set();
+    function take(list, n){
+      for (const q of shuffle(list)) {
+        if (selected.length >= 50) break;
+        if (!taken.has(q.question) && n>0) { selected.push(q); taken.add(q.question); n--; }
+      }
+    }
+    categories.forEach(cat=>{
+      const list = quizData.filter(q=>q.category===cat);
+      take(list, perCat);
+    });
+    if (selected.length < 50) {
+      const remaining = quizData.filter(q=>!taken.has(q.question));
+      for (const q of shuffle(remaining)) {
+        if (selected.length >= 50) break;
+        selected.push(q); taken.add(q.question);
+      }
+    }
+    activeQuiz = shuffle(selected).slice(0, 50);
+    pointsPerQuestion = Math.floor(TOTAL_POINTS / activeQuiz.length);
+    currentQuestionIndex = 0;
+    score = 0;
+    incorrectCount = 0;
+    scoreDiv.textContent = `得分：0 / ${TOTAL_POINTS}`;
+    restartBtn.style.display = 'none';
+    loadQuestion();
+    initQuizPieChart();
+  }
+
+  /** Initializes or updates the Quiz Pie Chart */
+  function initQuizPieChart() {
+    if (quizPieChartInstance) quizPieChartInstance.destroy();
+
+    const data = {
+      labels: ['正確', '錯誤', '未答'],
+      datasets: [{
+        data: [score, incorrectCount, activeQuiz.length - (score + incorrectCount)],
+        backgroundColor: [
+          getComputedStyle(document.documentElement).getPropertyValue('--ok').trim(),
+          getComputedStyle(document.documentElement).getPropertyValue('--danger').trim(),
+          getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() + '55' // Muted with transparency
+        ],
+        hoverOffset: 4
+      }]
+    };
+
+    quizPieChartInstance = new Chart(quizPieChartCtx, {
+      type: 'doughnut',
+      data: data,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { 
+                display: true,
+                position: 'bottom',
+                labels: {
+                    color: getComputedStyle(document.documentElement).getPropertyValue('--text').trim()
+                }
+            },
+            datalabels: {
+                color: '#fff',
+                formatter: (value, context) => {
+                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                    const percentage = (value * 100 / total).toFixed(0);
+                    return percentage > 0 ? `${percentage}%` : '';
+                }
+            }
+        }
+      },
+      plugins: [ChartDataLabels]
+    });
+  }
+  
+  function updateQuizPieChart() {
+    if (quizPieChartInstance) {
+        quizPieChartInstance.data.datasets[0].data = [score, incorrectCount, activeQuiz.length - (score + incorrectCount)];
+        quizPieChartInstance.update();
+    }
+  }
+
+  function loadQuestion() {
+    if (currentQuestionIndex >= activeQuiz.length) {
+      showFinalScore();
+      readQuestionBtn.style.display = 'none';
+      return;
+    }
+    
+    audio.pause();
+    audio.currentTime = 0;
+    readQuestionBtn.classList.remove('loading');
+    readQuestionBtn.disabled = false;
+
+
+    const q = activeQuiz[currentQuestionIndex];
+    questionText.innerHTML = `(${currentQuestionIndex + 1}/${activeQuiz.length}) ${q.question}`;
+    optionsDiv.innerHTML = '';
+    resultDiv.innerHTML = '';
+    nextBtn.style.display = 'none';
+    readQuestionBtn.style.display = 'flex';
+
+
+    const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+
+    shuffledOptions.forEach(option => {
+      const button = document.createElement('button');
+      button.classList.add('quiz-option', 'btn');
+      button.textContent = option;
+      button.addEventListener('click', () => checkAnswer(button, q.answer));
+      optionsDiv.appendChild(button);
+    });
+    
+    updateQuizPieChart();
+  }
+
+  function checkAnswer(selectedButton, correctAnswer) {
+    Array.from(optionsDiv.children).forEach(btn => btn.disabled = true);
+
+    if (selectedButton.textContent === correctAnswer) {
+      selectedButton.classList.add('correct');
+      resultDiv.innerHTML = `<span style="color:var(--ok)">✅ 正確！</span>`;
+      score++;
+    } else {
+      selectedButton.classList.add('incorrect');
+      incorrectCount++;
+      Array.from(optionsDiv.children).find(btn => btn.textContent === correctAnswer).classList.add('correct');
+      resultDiv.innerHTML = `<span style="color:var(--danger)">❌ 錯誤。</span> 正確答案是：<span style="color:var(--ok);font-weight:700">${correctAnswer}</span>`;
+    }
+
+    const scorePoints = Math.min(TOTAL_POINTS, score * pointsPerQuestion);
+    scoreDiv.textContent = `得分：${scorePoints} / ${TOTAL_POINTS} (進度: ${currentQuestionIndex + 1}/${activeQuiz.length})`;
+    updateQuizPieChart();
+    nextBtn.style.display = 'block';
+    readQuestionBtn.style.display = 'none'; 
+  }
+
+  function showFinalScore() {
+    questionText.textContent = '測驗結束！';
+    optionsDiv.innerHTML = '';
+    const finalPoints = Math.min(TOTAL_POINTS, Math.round((score / activeQuiz.length) * TOTAL_POINTS));
+    resultDiv.innerHTML = `<h3 style="color:var(--accent)">您的最終得分是：${finalPoints} / ${TOTAL_POINTS}</h3>
+    <p>正確率：${((score / activeQuiz.length) * 100).toFixed(2)}%</p>
+    `;
+    nextBtn.style.display = 'none';
+    restartBtn.style.display = 'block';
+  }
+
+  nextBtn.addEventListener('click', () => {
+    currentQuestionIndex++;
+    loadQuestion();
+  });
+
+  restartBtn.addEventListener('click', initQuiz);
+  
+
+  // --- TTS Functions (Adapted from previous version) ---
+  function base64ToArrayBuffer(base64) {
+      const binary_string = window.atob(base64);
+      const len = binary_string.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+          bytes[i] = binary_string.charCodeAt(i);
+      }
+      return bytes.buffer;
+  }
+
+  function pcmToWav(pcm16, sampleRate) {
+      const numChannels = 1;
+      const bitsPerSample = 16;
+      const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+      const blockAlign = numChannels * (bitsPerSample / 8);
+      
+      const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+      const view = new DataView(buffer);
+      let offset = 0;
+
+      function writeString(s) {
+          for (let i = 0; i < s.length; i++) view.setUint8(offset++, s.charCodeAt(i));
+      }
+      function writeUint32(i) {
+          view.setUint32(offset, i, true); offset += 4;
+      }
+      function writeUint16(i) {
+          view.setUint16(offset, i, true); offset += 2;
+      }
+
+      writeString('RIFF');
+      writeUint32(36 + pcm16.length * 2);
+      writeString('WAVE');
+      writeString('fmt ');
+      writeUint32(16);
+      writeUint16(1);
+      writeUint16(numChannels);
+      writeUint32(sampleRate);
+      writeUint32(byteRate);
+      writeUint16(blockAlign);
+      writeUint16(bitsPerSample);
+      writeString('data');
+      writeUint32(pcm16.length * 2);
+
+      for (let i = 0; i < pcm16.length; i++) {
+          view.setInt16(offset, pcm16[i], true); 
+          offset += 2;
+      }
+
+      return new Blob([view], { type: 'audio/wav' });
+  }
+
+  async function textToSpeech(text) {
+      readQuestionBtn.classList.add('loading');
+      readQuestionBtn.disabled = true;
+      if (!API_KEY) {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-TW';
+        utter.rate = 0.95;
+        speechSynthesis.speak(utter);
+        utter.onend = () => { readQuestionBtn.classList.remove('loading'); readQuestionBtn.disabled = false; };
+        utter.onerror = () => { readQuestionBtn.classList.remove('loading'); readQuestionBtn.disabled = false; };
+        return;
+      }
+      const apiUrl = `https://generativelanguage.googleapis.com/${API_VERSION}/models/${TTS_MODEL}:generateContent?key=${API_KEY}`;
+      
+      const systemPrompt = "請以清晰、中性且標準的繁體中文進行朗讀。";
+      const userQuery = `以稍慢的語速唸出以下問題：${text}`;
+
+      const payload = {
+          contents: [{
+              role: 'user',
+              parts: [{ text: `${systemPrompt ? systemPrompt + "\n\n" : ""}${userQuery}` }]
+          }],
+          generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                  voiceConfig: {
+                      prebuiltVoiceConfig: { voiceName: "Kore" } 
+                  }
+              }
+          }
+      };
+
+      try {
+          const response = await fetchWithRetry(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+          });
+          
+          const result = await response.json();
+          const part = result?.candidates?.[0]?.content?.parts?.[0];
+          const audioData = part?.inlineData?.data;
+          const mimeType = part?.inlineData?.mimeType;
+
+          if (audioData && mimeType && mimeType.startsWith("audio/L16")) {
+              const match = mimeType.match(/rate=(\d+)/);
+              const sampleRate = match ? parseInt(match[1], 10) : 16000;
+              
+              const pcmData = base64ToArrayBuffer(audioData);
+              const pcm16 = new Int16Array(pcmData);
+              
+              const wavBlob = pcmToWav(pcm16, sampleRate);
+              const audioUrl = URL.createObjectURL(wavBlob);
+              
+              audio.src = audioUrl;
+              audio.play();
+
+              audio.onended = () => {
+                readQuestionBtn.classList.remove('loading');
+                readQuestionBtn.disabled = false;
+                URL.revokeObjectURL(audioUrl); 
+              };
+              audio.onerror = () => {
+                readQuestionBtn.classList.remove('loading');
+                readQuestionBtn.disabled = false;
+                console.error("Audio playback error.");
+              };
+          } else {
+              console.error("TTS generation failed or unexpected MIME type:", mimeType);
+          }
+      } catch (error) {
+          console.error("TTS API Error:", error);
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'zh-TW';
+          utter.rate = 0.95;
+          speechSynthesis.speak(utter);
+      } finally {
+          if(audio.paused || audio.ended) {
+            readQuestionBtn.classList.remove('loading');
+            readQuestionBtn.disabled = false;
+          }
+      }
+  }
+
+  readQuestionBtn.addEventListener('click', () => {
+      const currentQuestionText = document.getElementById('question-text').textContent;
+      // Extract only the question part, excluding (x/50)
+      const questionPart = currentQuestionText.split(') ')[1] || currentQuestionText;
+      if (questionPart && questionPart !== '載入中...' && questionPart !== '測驗結束！') {
+          textToSpeech(questionPart);
+      }
+  });
+
+
+  // =================================================================
+  // G. Application Logic (Theme, Navigation, Initialization)
+  // =================================================================
+
+
+  // --- Theme Toggle ---
+  const themeToggle = document.getElementById('theme-toggle');
+  themeToggle.addEventListener('click', () => {
+    const html = document.documentElement;
+    if (html.getAttribute('data-theme') === 'dark') {
+      html.setAttribute('data-theme', 'light');
+      themeToggle.innerHTML = '☀️ 切換主題';
+    } else {
+      html.setAttribute('data-theme', 'dark');
+      themeToggle.innerHTML = '🌙 切換主題';
+    }
+    // Re-initialize charts to update colors
+    initTrafficTrendChart();
+    initQuizPieChart();
+  });
+
+  // --- Navigation Logic ---
+  const navLinks = document.querySelectorAll('.nav-list a');
+  const sections = document.querySelectorAll('.section');
+
+  function goTo(targetId) {
+    sections.forEach(section => {
+      section.classList.remove('active');
+    });
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+    });
+
+    const targetSection = document.getElementById(targetId);
+    const targetLink = document.querySelector(`a[data-target="${targetId}"]`);
+
+    if (targetSection) {
+      targetSection.classList.add('active');
+    }
+    if (targetLink) {
+      targetLink.classList.add('active');
+    }
+
+    // Special handling for initial load/resize events
+    if (targetId === 'home') {
+      // Re-initialize charts and start dynamic updates
+      initTrafficTrendChart();
+      initAttackDistChart();
+    } else if (targetId === 'quiz') {
+      // Initialize quiz if not already started
+      if (currentQuestionIndex === -1 || currentQuestionIndex >= quizData.length) {
+          initQuiz();
+      } else {
+          updateQuizPieChart(); // Only update chart if quiz is active
+      }
+    }
+  }
+
+  navLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetId = e.target.getAttribute('data-target');
+      history.pushState(null, '', `#${targetId}`);
+      goTo(targetId);
+    });
+  });
+
+  window.addEventListener('popstate', () => {
+    goTo(location.hash ? location.hash.replace('#','') : 'home');
+  });
+
+
+  // ================== Initialization ==================
+
+  // Firebase (Mandatory setup for the environment, even if not used)
+  const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+  const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+
+  window.onload = function() {
+      loadQuestionBank().then(() => {
+          renderScrollers();
+          initializeMetrics();
+          updateDashboard();
+          updateBlockedMetric();
+          startDynamicUpdates(2000);
+          const initialTarget = location.hash ? location.hash.replace('#','') : 'home';
+          goTo(initialTarget);
+          generateVision();
+      }).catch(() => {
+          renderScrollers();
+          initializeMetrics();
+          updateDashboard();
+          updateBlockedMetric();
+          startDynamicUpdates(2000);
+          const initialTarget = location.hash ? location.hash.replace('#','') : 'home';
+          goTo(initialTarget);
+          generateVision();
+      });
+  };
+</script>
+</body>
+</html>
